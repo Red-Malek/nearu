@@ -34,6 +34,13 @@ quoteLoading = false;
 quoteError = '';
 quoteSuccess = '';
 
+  /** US11 / US12 : formulaire de rendez-vous ouvert pour cette demande, et messages. */
+  appointmentRequestId: string | null = null;
+  appointmentStart = '';
+  appointmentLoading = false;
+  appointmentError = '';
+  appointmentSuccess = '';
+
   ngOnInit(): void {
     this.loadRequests();
   }
@@ -118,6 +125,60 @@ submitQuote(): void {
     }
   });
 }
+  /** Ouvre le formulaire, prérempli avec le créneau déjà proposé ou la date écrite dans le devis. */
+  openAppointmentForm(request: ReceivedRequest): void {
+    this.appointmentRequestId = request.id;
+    this.appointmentStart = toLocalInput(request.appointmentStart ?? request.acceptedQuoteStart);
+    this.appointmentError = '';
+    this.appointmentSuccess = '';
+  }
+
+  submitAppointment(): void {
+    if (!this.appointmentRequestId || !this.appointmentStart) {
+      this.appointmentError = 'Choisissez une date et une heure.';
+      return;
+    }
+    const start = new Date(this.appointmentStart);
+    if (start <= new Date()) {
+      this.appointmentError = 'La date du rendez-vous doit être dans le futur.';
+      return;
+    }
+    this.appointmentLoading = true;
+    this.appointmentError = '';
+    this.requestService.proposeAppointment(this.appointmentRequestId, start.toISOString()).subscribe({
+      next: () => {
+        this.appointmentLoading = false;
+        this.appointmentRequestId = null;
+        this.appointmentSuccess = 'Créneau envoyé : le client doit maintenant le confirmer.';
+        this.loadRequests();
+      },
+      error: (error) => {
+        this.appointmentLoading = false;
+        this.appointmentError = toApiError(error).message;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** US12 : action définitive, donc demandée avec une confirmation. */
+  completeRequest(request: ReceivedRequest): void {
+    if (!confirm(`Confirmez-vous que le travail « ${request.title} » est terminé ? Cette action est définitive.`)) {
+      return;
+    }
+    this.appointmentError = '';
+    this.appointmentSuccess = '';
+    this.requestService.completeRequest(request.id).subscribe({
+      next: () => {
+        this.appointmentSuccess = 'Travail marqué comme terminé.';
+        this.loadRequests();
+      },
+      error: (error) => {
+        this.appointmentError = toApiError(error).message;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
   rejectRequest(requestId: string): void {
   const confirmed = confirm('Voulez-vous vraiment refuser cette demande ?');
 
@@ -139,4 +200,12 @@ submitQuote(): void {
     }
   });
 }
+}
+
+/** ISO date from the API -> value for <input type="datetime-local"> (local time, minutes precision). */
+function toLocalInput(iso: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+  return local.toISOString().slice(0, 16);
 }

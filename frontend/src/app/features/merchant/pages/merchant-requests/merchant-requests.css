@@ -193,3 +193,20 @@
   color: #dc2626;
   font-size: 13px;
 }
+
+/* US11 / US12 : rendez-vous */
+.appointment-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #eaf0fa;
+}
+
+.appointment-box p {
+  margin: 0 0 8px;
+}
+
+.appointment-success {
+  color: #1d6b3a;
+  font-weight: 600;
+}

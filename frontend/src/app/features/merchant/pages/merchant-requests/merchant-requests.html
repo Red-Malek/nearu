@@ -5,6 +5,13 @@
     <p>Besoins signalés par des habitants dans votre zone d'intervention.</p>
   </div>
 
+  @if (appointmentSuccess) {
+    <p class="appointment-success" role="status">✓ {{ appointmentSuccess }}</p>
+  }
+  @if (appointmentError && !appointmentRequestId) {
+    <p class="quote-error" role="alert">{{ appointmentError }}</p>
+  }
+
   @if (loading) {
     <p>Chargement des demandes...</p>
   }
@@ -36,7 +43,7 @@
             </div>
 
             <h3>{{ request.title }}</h3>
-            <p>Statut : {{ request.status }}</p>
+            <p>Statut : {{ request.statusLabel }}</p>
 
             <p>
               Client : {{ request.customerName }}
@@ -119,6 +126,55 @@
     </form>
   </div>
 }
+            }
+
+            <!-- US11 / US12 : rendez-vous et fin du travail -->
+            @if (request.status === 'QUOTE_ACCEPTED' || request.status === 'SCHEDULED' || request.status === 'COMPLETED') {
+              <div class="appointment-box">
+                @if (request.status === 'COMPLETED') {
+                  <p><span aria-hidden="true">✔</span> <b>Travail terminé</b>
+                    @if (request.appointmentStart) { · rendez-vous du {{ request.appointmentStart | date:'dd/MM/yyyy HH:mm' }} }
+                  </p>
+                } @else if (request.status === 'SCHEDULED') {
+                  <p><span aria-hidden="true">✓</span> <b>Rendez-vous confirmé</b> le
+                    {{ request.appointmentStart | date:'dd/MM/yyyy HH:mm' }} (fin prévue {{ request.appointmentEnd | date:'HH:mm' }})</p>
+                } @else if (request.appointmentStart) {
+                  <p><span aria-hidden="true">📅</span> <b>Créneau proposé</b> :
+                    {{ request.appointmentStart | date:'dd/MM/yyyy HH:mm' }} · en attente de confirmation du client</p>
+                } @else if (request.appointmentDeclined) {
+                  <p><span aria-hidden="true">⚠</span> <b>Le client a refusé le créneau proposé.</b> Proposez-en un autre.</p>
+                } @else {
+                  <p><span aria-hidden="true">📅</span> <b>Devis accepté</b> : proposez une date de rendez-vous au client.</p>
+                }
+
+                <div class="request-actions">
+                  @if (request.canProposeAppointment && appointmentRequestId !== request.id) {
+                    <button type="button" class="btn-reply" (click)="openAppointmentForm(request)">
+                      {{ request.appointmentStart ? 'Modifier le créneau' : 'Proposer un rendez-vous' }}
+                    </button>
+                  }
+                  @if (request.canComplete) {
+                    <button type="button" class="btn-reply" (click)="completeRequest(request)">
+                      Marquer comme terminée
+                    </button>
+                  }
+                </div>
+
+                @if (appointmentRequestId === request.id) {
+                  <form class="quote-form" (ngSubmit)="submitAppointment()">
+                    <label for="appointment-{{ request.id }}">Date et heure du rendez-vous</label>
+                    <input id="appointment-{{ request.id }}" type="datetime-local" name="appointmentStart"
+                      [(ngModel)]="appointmentStart" required />
+                    @if (appointmentError) {
+                      <p class="quote-error" role="alert">{{ appointmentError }}</p>
+                    }
+                    <button type="submit" [disabled]="appointmentLoading">
+                      {{ appointmentLoading ? 'Envoi...' : 'Envoyer le créneau au client' }}
+                    </button>
+                    <button type="button" class="btn-reject" (click)="appointmentRequestId = null">Annuler</button>
+                  </form>
+                }
+              </div>
             }
 
           </div>
