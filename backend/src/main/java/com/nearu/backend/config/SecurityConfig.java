@@ -72,6 +72,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/service-requests/quotes").hasRole("PROFESSIONAL")
                 .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/reject").hasRole("PROFESSIONAL")
                 .requestMatchers(HttpMethod.POST, "/api/service-requests/*/quotes").hasRole("PROFESSIONAL")
+                // US11 / US12 : rendez-vous proposé et travail terminé, prestataire uniquement
+                .requestMatchers(HttpMethod.PUT, "/api/service-requests/*/appointment").hasRole("PROFESSIONAL")
+                .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/complete").hasRole("PROFESSIONAL")
                 // US02 : paramètres du commerce du prestataire connecté
                 .requestMatchers("/api/professional/**").hasRole("PROFESSIONAL")
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")

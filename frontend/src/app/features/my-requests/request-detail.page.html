@@ -30,6 +30,40 @@
             <p class="desc">{{ r.description }}</p>
           </section>
 
+          @if (r.status === 'QUOTE_ACCEPTED' || r.status === 'SCHEDULED' || r.status === 'COMPLETED') {
+            <section class="card appointment">
+              <h2>Rendez-vous</h2>
+              @if (appointmentDone(); as done) { <p class="alert ok" role="status">{{ done }}</p> }
+              @if (appointmentError(); as message) { <p class="alert" role="alert">{{ message }}</p> }
+
+              @if (r.appointment; as a) {
+                <p class="a-status">
+                  <span aria-hidden="true">{{ r.status === 'COMPLETED' ? '✔' : r.status === 'SCHEDULED' ? '✓' : '📅' }}</span>
+                  <b>{{ a.label }}</b>
+                </p>
+                <dl>
+                  <div><dt>Date</dt><dd>{{ dateTime(a.start) }}</dd></div>
+                  <div><dt>Fin prévue</dt><dd>{{ dateTime(a.end) }}</dd></div>
+                </dl>
+                @if (a.canRespond) {
+                  <div class="actions">
+                    <button class="btn orange" type="button" (click)="answerAppointment('confirm')" [disabled]="appointmentBusy()">
+                      Confirmer ce créneau
+                    </button>
+                    <button class="btn ghost" type="button" (click)="answerAppointment('decline')" [disabled]="appointmentBusy()">
+                      Refuser ce créneau
+                    </button>
+                  </div>
+                }
+              } @else {
+                <p class="muted">
+                  <span aria-hidden="true">⏳</span>
+                  {{ r.professionalName }} va vous proposer une date de rendez-vous. Elle s’affichera ici.
+                </p>
+              }
+            </section>
+          }
+
           <section class="card quotes">
             <h2>{{ r.quotes.length > 1 ? 'Devis reçus' : 'Devis' }}</h2>
             @if (decisionDone(); as done) { <p class="alert ok" role="status">{{ done }}</p> }

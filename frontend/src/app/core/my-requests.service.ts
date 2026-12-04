@@ -47,6 +47,16 @@ export interface QuoteView {
   createdAt: string;
 }
 
+/** Rendez-vous proposé ou confirmé (AppointmentView.java, US11). */
+export interface AppointmentView {
+  start: string;
+  end: string;
+  /** Statut écrit en toutes lettres. */
+  label: string;
+  /** Vrai tant que le créneau est seulement proposé : le client peut le confirmer ou le refuser. */
+  canRespond: boolean;
+}
+
 /** Détail d'une demande avec tous ses devis, du plus récent au plus ancien (MyRequestDetail.java). */
 export interface MyRequestDetail {
   id: string;
@@ -67,6 +77,8 @@ export interface MyRequestDetail {
   createdAt: string;
   updatedAt: string;
   quotes: QuoteView[];
+  /** Rendez-vous (US11), ou null s'il n'y en a pas encore. */
+  appointment: AppointmentView | null;
 }
 
 /** Suivi des demandes (US10) et décision sur le devis (US09), client connecté. */
@@ -89,6 +101,16 @@ export class MyRequestsService {
 
   rejectQuote(requestId: string, quoteId: string): Observable<MyRequestDetail> {
     return this.http.post<MyRequestDetail>(this.quoteUrl(requestId, quoteId, 'reject'), {});
+  }
+
+  /** US11 : le client confirme le créneau proposé par le prestataire. */
+  confirmAppointment(requestId: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/appointment/confirm`, {});
+  }
+
+  /** US11 : le client refuse le créneau ; le prestataire pourra en proposer un autre. */
+  declineAppointment(requestId: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/appointment/decline`, {});
   }
 
   private quoteUrl(requestId: string, quoteId: string, decision: 'accept' | 'reject'): string {

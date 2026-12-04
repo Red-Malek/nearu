@@ -76,6 +76,17 @@ export interface ReceivedRequest {
   status: string;
   statusLabel: string;
   createdAt: string;
+  /** US11 : rendez-vous proposé ou confirmé (null s'il n'y en a pas). */
+  appointmentStart: string | null;
+  appointmentEnd: string | null;
+  /** Date de début écrite dans le devis accepté (préremplit le formulaire). */
+  acceptedQuoteStart: string | null;
+  /** Le client a refusé le dernier créneau proposé. */
+  appointmentDeclined: boolean;
+  /** Le prestataire peut proposer (ou modifier) un créneau. */
+  canProposeAppointment: boolean;
+  /** US12 : rendez-vous confirmé, le travail peut être marqué terminé. */
+  canComplete: boolean;
 }
 /** Informations envoyées pour créer un devis. */
 export interface CreateQuote {
@@ -132,6 +143,14 @@ createQuote(requestId: string, quote: CreateQuote): Observable<void> {
     `/api/service-requests/${encodeURIComponent(requestId)}/quotes`,
     quote
   );
+}
+/** US11 : propose (ou modifie) la date du rendez-vous. */
+proposeAppointment(requestId: string, start: string): Observable<void> {
+  return this.http.put<void>(`/api/service-requests/${encodeURIComponent(requestId)}/appointment`, { start });
+}
+/** US12 : marque le travail comme terminé. */
+completeRequest(requestId: string): Observable<void> {
+  return this.http.patch<void>(`/api/service-requests/${encodeURIComponent(requestId)}/complete`, {});
 }
 getMyQuotes(): Observable<QuoteResponse[]> {
   return this.http.get<QuoteResponse[]>('/api/service-requests/quotes');

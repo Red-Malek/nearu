@@ -30,6 +30,10 @@ export class RequestDetailPage implements OnInit {
   readonly deciding = signal(false);
   readonly decisionError = signal<string | null>(null);
   readonly decisionDone = signal<string | null>(null);
+  /** US11 : réponse au créneau proposé. */
+  readonly appointmentBusy = signal(false);
+  readonly appointmentError = signal<string | null>(null);
+  readonly appointmentDone = signal<string | null>(null);
 
   readonly tone = statusTone;
   readonly tnd = formatTnd;
@@ -51,6 +55,34 @@ export class RequestDetailPage implements OnInit {
       error: (e) => {
         this.error.set(toApiError(e).message);
         this.state.set('error');
+      },
+    });
+  }
+
+  /** US11 : confirme ou refuse le créneau proposé, puis recharge la demande pour afficher le nouveau statut. */
+  answerAppointment(answer: 'confirm' | 'decline'): void {
+    if (this.appointmentBusy()) return;
+    this.appointmentBusy.set(true);
+    this.appointmentError.set(null);
+    this.appointmentDone.set(null);
+    const call =
+      answer === 'confirm'
+        ? this.api.confirmAppointment(this.id())
+        : this.api.declineAppointment(this.id());
+    call.subscribe({
+      next: () => {
+        this.appointmentBusy.set(false);
+        this.appointmentDone.set(
+          answer === 'confirm'
+            ? 'Rendez-vous confirmé. Le prestataire est informé.'
+            : 'Créneau refusé. Le prestataire va vous proposer une autre date.',
+        );
+        this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
+      },
+      error: (e) => {
+        this.appointmentBusy.set(false);
+        this.appointmentError.set(toApiError(e).message);
+        this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
       },
     });
   }

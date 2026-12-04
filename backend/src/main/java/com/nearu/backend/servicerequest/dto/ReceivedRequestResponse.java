@@ -30,5 +30,16 @@ public record ReceivedRequestResponse(
         Double longitude,
         ServiceRequestStatus status,
         String statusLabel,
-        Instant createdAt) {
+        Instant createdAt,
+        /** US11: proposed or confirmed appointment, null if none. */
+        Instant appointmentStart,
+        Instant appointmentEnd,
+        /** Start date written in the accepted quote, used to prefill the proposal form. */
+        Instant acceptedQuoteStart,
+        /** True when the customer declined the last proposed slot and no new one was proposed yet. */
+        boolean appointmentDeclined,
+        /** The provider can propose (or change) a slot: quote accepted, appointment not confirmed yet. */
+        boolean canProposeAppointment,
+        /** US12: the appointment is confirmed, the provider can mark the job done. */
+        boolean canComplete) {
 }

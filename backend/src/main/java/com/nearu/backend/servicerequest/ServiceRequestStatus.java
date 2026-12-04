@@ -13,7 +13,9 @@ public enum ServiceRequestStatus {
     QUOTE_ACCEPTED("Devis accepté"),
     /** Le client a refusé le devis (US09, migration V6). */
     QUOTE_REJECTED("Devis refusé"),
-    SCHEDULED("Planifiée"),
+    /** Le client a confirmé le rendez-vous proposé par le prestataire (US11). */
+    SCHEDULED("Rendez-vous confirmé"),
+    /** Le prestataire a marqué le travail comme terminé (US12). */
     COMPLETED("Terminée"),
     CANCELLED("Annulée"),
     EXPIRED("Expirée");
