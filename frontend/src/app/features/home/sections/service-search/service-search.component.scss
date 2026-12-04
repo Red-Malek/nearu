@@ -2,13 +2,13 @@
   min-height: 88px;
   margin-top: -4px;
   padding: 14px 17px;
-  border: 1px solid #edf1ec;
+  border: 1px solid #eceef1;
   border-radius: 18px;
   display: flex;
   align-items: center;
   gap: 17px;
   background: #fff;
-  box-shadow: 0 12px 36px #173d2b0d;
+  box-shadow: 0 12px 36px #17273d0d;
 }
 
 .search-panel label {
@@ -33,7 +33,7 @@
 
 /* QUOI ? / OÙ ? / CATÉGORIE */
 .field-copy small {
-  color: #42594c;
+  color: #424c59;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.8px;
@@ -47,7 +47,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #294638;
+  color: #293646;
   font-family: inherit;
   font-size: 16px;
   font-weight: 500;
@@ -55,14 +55,14 @@
 }
 
 .field-copy input::placeholder {
-  color: #849189;
+  color: #848a91;
   opacity: 1;
 }
 
 .search-divider {
   width: 1px;
   height: 37px;
-  background: #e9eee9;
+  background: #e9ebee;
 }
 
 .search-button {
@@ -109,7 +109,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #294638;
+  color: #293646;
   font-family: inherit;
   font-size: 16px;
   font-weight: 500;
