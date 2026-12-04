@@ -118,7 +118,7 @@ export class AuthService {
       email,
       password: data.password,
       options: {
-        emailRedirectTo: `${window.location.origin}/login`,
+        emailRedirectTo: `${window.location.origin}/confirmation-email`,
         data: {
           first_name: data.firstName.trim(),
           last_name: data.lastName.trim(),
@@ -158,7 +158,7 @@ export class AuthService {
     const { error } = await ready.value.auth.resend({
       type: 'signup',
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/login` },
+      options: { emailRedirectTo: `${window.location.origin}/confirmation-email` },
     });
     return error ? { ok: false, message: toAuthErrorMessage(error), code: error.code } : { ok: true, value: undefined };
   }

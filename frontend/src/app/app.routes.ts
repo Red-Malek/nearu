@@ -50,6 +50,14 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/auth/forgot-password/forgot-password.page').then((m) => m.ForgotPasswordPage),
   },
+  // US01 : page ouverte depuis le lien de vérification reçu par e-mail
+  {
+    path: 'confirmation-email',
+    title: 'Confirmation de l’e-mail · NearU',
+    data: { fullscreen: true },
+    loadComponent: () =>
+      import('./features/auth/confirm-email/confirm-email.page').then((m) => m.ConfirmEmailPage),
+  },
   {
     path: 'reset-password',
     title: 'Nouveau mot de passe · NearU',
