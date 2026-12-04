@@ -37,7 +37,7 @@ Authentication → **URL Configuration** :
 | Site URL | `http://localhost:4200` |
 | Redirect URLs | `http://localhost:4200/**` |
 
-`/login` reçoit le lien de vérification d'inscription, et `/reset-password` le lien de
+`/confirmation-email` reçoit le lien de vérification d'inscription, et `/reset-password` le lien de
 réinitialisation. En production, ajoutez aussi l'URL du site déployé (`https://<domaine>/**`).
 
 ## 3. Envoi des e-mails (SMTP) — obligatoire
@@ -85,10 +85,15 @@ Le parcours :
 
 1. `/inscription` : Supabase crée le compte et envoie l'e-mail de vérification. Le prénom, le nom,
    le téléphone et le rôle sont enregistrés dans les métadonnées du compte.
-2. L'utilisateur clique sur le lien et arrive sur `/login`, où il est connecté automatiquement.
-   Le backend crée alors son profil dans `users` (`POST /api/auth/profile`).
+2. L'utilisateur clique sur le lien et arrive sur `/confirmation-email`, où il est connecté
+   automatiquement et voit « Adresse e-mail confirmée ». Le backend crée alors son profil dans
+   `users` (`POST /api/auth/profile`).
 3. Lien non reçu ou expiré : un bouton « Renvoyer l'e-mail de vérification » est proposé sur
-   l'écran d'inscription et sur l'écran de connexion.
+   l'écran d'inscription, sur l'écran de connexion et sur `/confirmation-email`.
+4. Règle côté serveur : tant que l'e-mail n'est pas confirmé, `POST /api/service-requests`
+   (demande) et `POST /api/service-requests/{id}/quotes` (devis) répondent **403**. Le backend
+   le vérifie auprès de Supabase (`GET /auth/v1/user`, champ `email_confirmed_at`) et ne se fie
+   pas aux métadonnées du jeton, modifiables par l'utilisateur.
 
 ## 5. Modèles d'e-mails en français
 
@@ -112,6 +117,8 @@ Authentication → Emails → **Templates** : copiez le contenu des fichiers de
 | « Supabase refuse d'envoyer un e-mail à cette adresse… » | Pas de SMTP personnalisé | Section 3 |
 | « Limite d'envoi d'e-mails atteinte… » | Rate limit | Section 3, Rate Limits |
 | « Votre adresse e-mail n'est pas encore confirmée… » | Lien de vérification pas encore cliqué | Bouton « Renvoyer l'e-mail de vérification » |
+| « Confirmez votre adresse e-mail avant d'envoyer une demande ou un devis… » | Compte non confirmé (confirmation désactivée au moment de l'inscription) | Activer « Confirm email » et renvoyer l'e-mail de vérification |
+| « Impossible de vérifier votre adresse e-mail pour le moment… » | Le backend ne joint pas Supabase | Vérifier `SUPABASE_URL` / `SUPABASE_ANON_KEY` et la connexion réseau |
 | « Le prénom est obligatoire. » à la connexion | Compte créé à la main dans le tableau de bord Supabase, sans métadonnées | Créer les comptes via `/inscription` |
 
 Chaque refus de jeton est aussi écrit dans le terminal du backend (`Jeton refusé sur …`), et
