@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.PatchMapping;
 
+import com.nearu.backend.auth.EmailVerificationService;
 import com.nearu.backend.servicerequest.dto.CreateServiceRequestRequest;
 import com.nearu.backend.servicerequest.dto.ReceivedRequestResponse;
 import com.nearu.backend.servicerequest.dto.RequestTargetResponse;
@@ -36,8 +37,11 @@ public class ServiceRequestController {
 
     private final ServiceRequestService service;
 
-    public ServiceRequestController(ServiceRequestService service) {
+    private final EmailVerificationService emailVerification;
+
+    public ServiceRequestController(ServiceRequestService service, EmailVerificationService emailVerification) {
         this.service = service;
+        this.emailVerification = emailVerification;
     }
 
     @GetMapping("/target/{professionalId}")
@@ -48,6 +52,8 @@ public class ServiceRequestController {
     @PostMapping
     public ResponseEntity<ServiceRequestResponse> create(@AuthenticationPrincipal Jwt jwt,
             @Valid @RequestBody CreateServiceRequestRequest body) {
+        // US01: an unverified email cannot send a request
+        emailVerification.requireVerifiedEmail(jwt);
         UUID customerId = UUID.fromString(jwt.getSubject());
         ServiceRequestResponse created = service.create(customerId, body);
         return ResponseEntity.created(URI.create("/api/service-requests/" + created.id())).body(created);
