@@ -7,6 +7,7 @@ import {
   ReceivedRequest,
   CreateQuote
 } from '../../../../core/service-request.service';
+import { toApiError } from '../../../../core/api-error';
 
 @Component({
   selector: 'app-merchant-requests',
@@ -111,7 +112,8 @@ submitQuote(): void {
     error: (error) => {
       console.error('Erreur lors de l’envoi du devis :', error);
       this.quoteLoading = false;
-      this.quoteError = 'Impossible d’envoyer le devis.';
+      // Shows the backend message (e.g. email not confirmed yet)
+      this.quoteError = toApiError(error).message;
       this.cdr.markForCheck();
     }
   });

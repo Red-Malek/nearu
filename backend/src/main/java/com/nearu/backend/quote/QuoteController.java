@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.nearu.backend.auth.EmailVerificationService;
+
 import jakarta.validation.Valid;
 
 @RestController
@@ -22,8 +24,11 @@ public class QuoteController {
 
     private final QuoteService quoteService;
 
-    public QuoteController(QuoteService quoteService) {
+    private final EmailVerificationService emailVerification;
+
+    public QuoteController(QuoteService quoteService, EmailVerificationService emailVerification) {
         this.quoteService = quoteService;
+        this.emailVerification = emailVerification;
     }
 
     @PostMapping("/{requestId}/quotes")
@@ -32,6 +37,8 @@ public class QuoteController {
             @PathVariable UUID requestId,
             @Valid @RequestBody CreateQuoteRequest body) {
 
+        // US01: an unverified email cannot send a quote
+        emailVerification.requireVerifiedEmail(jwt);
         UUID professionalId = UUID.fromString(jwt.getSubject());
 
         Quote created = quoteService.create(

@@ -1,0 +1,64 @@
+<app-auth-shell
+  titleStart="Bienvenue sur"
+  titleAccent="nearU"
+  titleEnd="!"
+  subtitle="Encore une étape : confirmez votre adresse e-mail pour utiliser votre compte."
+  [items]="[
+    'Créez votre compte',
+    'Cliquez sur le lien reçu par e-mail',
+    'Envoyez vos demandes et vos devis'
+  ]"
+  [numbered]="true"
+  backLink="/login"
+  backLabel="Retour à la connexion"
+>
+  <div class="auth-card">
+    @switch (state()) {
+      @case ('checking') {
+        <div class="auth-icon" aria-hidden="true">✉</div>
+        <h1>Vérification…</h1>
+        <p class="lead">Nous vérifions votre lien de confirmation.</p>
+      }
+
+      @case ('success') {
+        <div class="auth-icon" aria-hidden="true">✓</div>
+        <h1>Adresse e-mail confirmée</h1>
+        <p class="alert alert-success" role="status">
+          Votre adresse e-mail est confirmée. Votre compte est activé et vous êtes connecté.
+        </p>
+        <div class="actions">
+          <a class="btn-primary btn-link" [routerLink]="homeUrl()">Continuer</a>
+        </div>
+      }
+
+      @case ('error') {
+        <div class="auth-icon" aria-hidden="true">⚠</div>
+        <h1>Confirmation impossible</h1>
+        @if (errorMessage(); as message) {
+          <p class="alert alert-error" role="alert">Erreur : {{ message }}</p>
+        }
+
+        @if (resendState() === 'sent') {
+          <p class="alert alert-success" role="status">
+            Un nouvel e-mail de vérification a été envoyé. Pensez aux courriers indésirables.
+          </p>
+        } @else {
+          <form [formGroup]="form" (ngSubmit)="resend()" novalidate>
+            <div class="field">
+              <label for="confirm-email">Votre adresse e-mail</label>
+              <input id="confirm-email" type="email" formControlName="email" placeholder="votre@email.com"
+                autocomplete="email" [class.invalid]="showEmailError" [attr.aria-invalid]="showEmailError" />
+              @if (showEmailError) {
+                <span class="error-text">Adresse e-mail invalide.</span>
+              }
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="resendState() === 'sending'">
+              {{ resendState() === 'sending' ? 'Envoi…' : 'Renvoyer l’e-mail de vérification' }}
+            </button>
+          </form>
+        }
+        <a class="link-center" routerLink="/login">← Retour à la connexion</a>
+      }
+    }
+  </div>
+</app-auth-shell>
