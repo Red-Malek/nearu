@@ -9,4 +9,7 @@ public interface QuoteRepository extends JpaRepository<Quote, UUID> {
 
     List<Quote> findByProfessionalIdOrderByCreatedAtDesc(UUID professionalId);
 
+    /** True if the request already has a quote with this status (the DB allows one PENDING quote per request). */
+    boolean existsByRequestIdAndStatus(UUID requestId, QuoteStatus status);
+
 }

@@ -35,6 +35,11 @@ public class QuoteService {
             throw ApiException.notFound("Demande introuvable.");
         }
 
+        // Only one pending quote per request (unique index in the DB): refuse cleanly instead of a 500
+        if (quoteRepository.existsByRequestIdAndStatus(requestId, QuoteStatus.PENDING)) {
+            throw ApiException.conflict("Un devis est déjà en attente de réponse pour cette demande.");
+        }
+
         try {
     request.addQuote();
 } catch (IllegalStateException ex) {
