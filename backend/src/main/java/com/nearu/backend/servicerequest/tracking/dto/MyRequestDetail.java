@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
+import com.nearu.backend.cancellation.CancellationService;
 import com.nearu.backend.servicerequest.RequestTiming;
 import com.nearu.backend.servicerequest.ServiceRequestStatus;
 
@@ -34,18 +35,24 @@ public record MyRequestDetail(
         /** Review left by the customer (US13), or null. */
         ReviewView review,
         /** US13: the job is done and no review was left yet. */
-        boolean canReview) {
+        boolean canReview,
+        /** US15: who cancelled the request and why, or null if it is not cancelled. */
+        CancellationView cancellation,
+        /** US15: the request can still be cancelled (the job is not done). */
+        boolean canCancel) {
 
     public MyRequestDetail withQuotes(List<QuoteView> newQuotes) {
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, List.copyOf(newQuotes), appointment, review, canReview);
+                professionalName, createdAt, updatedAt, List.copyOf(newQuotes), appointment, review, canReview,
+                cancellation, canCancel);
     }
 
     public MyRequestDetail withAppointment(AppointmentView newAppointment) {
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, quotes, newAppointment, review, canReview);
+                professionalName, createdAt, updatedAt, quotes, newAppointment, review, canReview, cancellation,
+                canCancel);
     }
 
     /** US13: a review can be left only on a completed request that has none yet. */
@@ -53,6 +60,15 @@ public record MyRequestDetail(
         boolean reviewable = status == ServiceRequestStatus.COMPLETED && newReview == null;
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, quotes, appointment, newReview, reviewable);
+                professionalName, createdAt, updatedAt, quotes, appointment, newReview, reviewable, cancellation,
+                canCancel);
+    }
+
+    /** US15: cancellation details (null if not cancelled); the button is shown while the job is not done. */
+    public MyRequestDetail withCancellation(CancellationView newCancellation) {
+        return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
+                preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
+                professionalName, createdAt, updatedAt, quotes, appointment, review, canReview, newCancellation,
+                CancellationService.canCancel(status));
     }
 }

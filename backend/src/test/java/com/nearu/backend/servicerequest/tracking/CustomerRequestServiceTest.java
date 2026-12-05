@@ -195,6 +195,6 @@ class CustomerRequestServiceTest {
     private static MyRequestDetail request(ServiceRequestStatus status) {
         return new MyRequestDetail(REQUEST, "Fuite d'eau", "L'évier fuit.", "Plomberie", RequestTiming.TODAY,
                 RequestTiming.TODAY.getLabel(), null, null, "Tunis", "12 rue de Marseille", null, status,
-                status.getLabel(), UUID.randomUUID(), "Karim Jlassi", NOW, NOW, List.of(), null, null, false);
+                status.getLabel(), UUID.randomUUID(), "Karim Jlassi", NOW, NOW, List.of(), null, null, false, null, false);
     }
 }
