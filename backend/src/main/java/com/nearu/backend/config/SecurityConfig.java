@@ -75,6 +75,8 @@ public class SecurityConfig {
                 // US11 / US12 : rendez-vous proposé et travail terminé, prestataire uniquement
                 .requestMatchers(HttpMethod.PUT, "/api/service-requests/*/appointment").hasRole("PROFESSIONAL")
                 .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/complete").hasRole("PROFESSIONAL")
+                // US15 : annulation par le prestataire (le client passe par /mine/**)
+                .requestMatchers(HttpMethod.PATCH, "/api/service-requests/*/cancel").hasRole("PROFESSIONAL")
                 // US02 : paramètres du commerce du prestataire connecté
                 .requestMatchers("/api/professional/**").hasRole("PROFESSIONAL")
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")

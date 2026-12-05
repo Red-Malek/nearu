@@ -53,6 +53,13 @@ export class RequestDetailPage implements OnInit {
   readonly reviewError = signal<string | null>(null);
   readonly reviewDone = signal<string | null>(null);
 
+  /** US15 : annulation de la demande. */
+  readonly cancelOpen = signal(false);
+  cancelReason = '';
+  readonly cancelBusy = signal(false);
+  readonly cancelError = signal<string | null>(null);
+  readonly cancelDone = signal<string | null>(null);
+
   readonly tone = statusTone;
   readonly tnd = formatTnd;
   readonly dateTime = formatDateTime;
@@ -127,6 +134,26 @@ export class RequestDetailPage implements OnInit {
       error: (e) => {
         this.reviewBusy.set(false);
         this.reviewError.set(toApiError(e).message);
+      },
+    });
+  }
+
+  /** US15 : annule la demande après confirmation, puis la recharge pour afficher « Annulée ». */
+  sendCancel(): void {
+    if (this.cancelBusy()) return;
+    this.cancelBusy.set(true);
+    this.cancelError.set(null);
+    this.api.cancelRequest(this.id(), this.cancelReason.trim()).subscribe({
+      next: () => {
+        this.cancelBusy.set(false);
+        this.cancelOpen.set(false);
+        this.cancelDone.set('Votre demande est annulée. Le prestataire le verra sur sa page.');
+        this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
+      },
+      error: (e) => {
+        this.cancelBusy.set(false);
+        this.cancelError.set(toApiError(e).message);
+        this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
       },
     });
   }

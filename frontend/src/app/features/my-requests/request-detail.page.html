@@ -17,6 +17,38 @@
           <span class="pill" [class]="'pill ' + tone(r.status)">Statut : {{ r.statusLabel }}</span>
         </header>
 
+        <!-- US15 : annulation -->
+        @if (cancelDone(); as done) { <p class="alert ok" role="status">{{ done }}</p> }
+        @if (r.cancellation; as c) {
+          <p class="alert cancelled-info" role="status">
+            <span aria-hidden="true">✖</span> <b>{{ c.label }}</b>
+            @if (c.reason) { · Motif : {{ c.reason }} }
+          </p>
+        }
+        @if (r.canCancel) {
+          @if (cancelOpen()) {
+            <div class="confirm cancel-box" role="alertdialog" aria-live="assertive">
+              <p>Annuler cette demande ? <b>Cette décision est définitive</b> : le devis en attente et le rendez-vous seront annulés aussi.</p>
+              <label for="cancel-reason">Motif (facultatif)</label>
+              <textarea id="cancel-reason" rows="2" maxlength="500" [(ngModel)]="cancelReason"
+                placeholder="Ex : problème réglé, je ne suis plus disponible…"></textarea>
+              @if (cancelError(); as message) { <p class="alert" role="alert">{{ message }}</p> }
+              <div class="actions">
+                <button class="btn" type="button" (click)="sendCancel()" [disabled]="cancelBusy()">
+                  {{ cancelBusy() ? 'Annulation…' : 'Oui, annuler la demande' }}
+                </button>
+                <button class="btn ghost" type="button" (click)="cancelOpen.set(false)" [disabled]="cancelBusy()">
+                  Non, garder ma demande
+                </button>
+              </div>
+            </div>
+          } @else {
+            <div class="actions">
+              <button class="btn ghost" type="button" (click)="cancelOpen.set(true)">Annuler la demande</button>
+            </div>
+          }
+        }
+
         <div class="grid">
           <section class="card">
             <h2>Votre demande</h2>

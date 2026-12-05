@@ -64,6 +64,13 @@ export interface ReviewView {
   createdAt: string;
 }
 
+/** Annulation de la demande (CancellationView.java, US15). */
+export interface CancellationView {
+  /** Qui a annulé, en toutes lettres : « Annulée par vous » ou « Annulée par le prestataire ». */
+  label: string;
+  reason: string | null;
+}
+
 /** Détail d'une demande avec tous ses devis, du plus récent au plus ancien (MyRequestDetail.java). */
 export interface MyRequestDetail {
   id: string;
@@ -90,6 +97,10 @@ export interface MyRequestDetail {
   review: ReviewView | null;
   /** US13 : travail terminé et pas encore d'avis. */
   canReview: boolean;
+  /** US15 : qui a annulé et pourquoi, ou null si la demande n'est pas annulée. */
+  cancellation: CancellationView | null;
+  /** US15 : la demande peut encore être annulée (travail pas terminé). */
+  canCancel: boolean;
 }
 
 /** Suivi des demandes (US10) et décision sur le devis (US09), client connecté. */
@@ -127,6 +138,11 @@ export class MyRequestsService {
   /** US13 : le client note le travail terminé (1 à 5) et laisse un commentaire. */
   createReview(requestId: string, rating: number, comment: string): Observable<void> {
     return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/review`, { rating, comment });
+  }
+
+  /** US15 : le client annule sa demande (motif facultatif). */
+  cancelRequest(requestId: string, reason: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/cancel`, { reason });
   }
 
   private quoteUrl(requestId: string, quoteId: string, decision: 'accept' | 'reject'): string {

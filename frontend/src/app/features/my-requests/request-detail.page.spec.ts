@@ -46,6 +46,8 @@ describe('RequestDetailPage', () => {
     appointment: null,
     review: null,
     canReview: false,
+    cancellation: null,
+    canCancel: false,
     ...over,
   });
 
@@ -201,6 +203,38 @@ describe('RequestDetailPage', () => {
     expect(content).toContain('5/5 · Excellent');
     expect(content).toContain('Travail propre et rapide.');
     expect(button(fixture, 'Publier mon avis')).toBeUndefined();
+  });
+
+  it('lets the customer cancel the request with a reason, then shows who cancelled (US15)', async () => {
+    const fixture = await render();
+    http.expectOne('/api/service-requests/mine/r-1').flush(detail({ canCancel: true }));
+    await fixture.whenStable();
+
+    button(fixture, 'Annuler la demande')!.click();
+    await fixture.whenStable();
+    fixture.componentInstance.cancelReason = '  Problème réglé.  ';
+    button(fixture, 'Oui, annuler la demande')!.click();
+
+    const req = http.expectOne('/api/service-requests/mine/r-1/cancel');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ reason: 'Problème réglé.' });
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/service-requests/mine/r-1').flush(
+      detail({
+        status: 'CANCELLED',
+        statusLabel: 'Annulée',
+        quotes: [quote({ status: 'CANCELLED', statusLabel: 'Annulé', canDecide: false })],
+        cancellation: { label: 'Annulée par vous', reason: 'Problème réglé.' },
+      }),
+    );
+    await fixture.whenStable();
+
+    const content = el(fixture).textContent ?? '';
+    expect(content).toContain('Statut : Annulée');
+    expect(content).toContain('Annulée par vous');
+    expect(content).toContain('Motif : Problème réglé.');
+    expect(button(fixture, 'Annuler la demande')).toBeUndefined();
+    expect(button(fixture, 'Accepter le devis')).toBeUndefined();
   });
 
   it('says when no quote has been received yet', async () => {

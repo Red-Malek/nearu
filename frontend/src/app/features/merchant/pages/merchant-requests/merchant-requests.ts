@@ -41,6 +41,13 @@ quoteSuccess = '';
   appointmentError = '';
   appointmentSuccess = '';
 
+  /** US15 : annulation d'une demande. */
+  cancelRequestId: string | null = null;
+  cancelReason = '';
+  cancelLoading = false;
+  cancelError = '';
+  cancelSuccess = '';
+
   ngOnInit(): void {
     this.loadRequests();
   }
@@ -176,6 +183,35 @@ submitQuote(): void {
       },
       error: (error) => {
         this.appointmentError = toApiError(error).message;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  /** US15 : ouvre la confirmation d'annulation (motif facultatif). */
+  openCancelForm(requestId: string): void {
+    this.cancelRequestId = requestId;
+    this.cancelReason = '';
+    this.cancelError = '';
+    this.cancelSuccess = '';
+  }
+
+  submitCancel(): void {
+    if (!this.cancelRequestId || this.cancelLoading) {
+      return;
+    }
+    this.cancelLoading = true;
+    this.cancelError = '';
+    this.requestService.cancelRequest(this.cancelRequestId, this.cancelReason.trim()).subscribe({
+      next: () => {
+        this.cancelLoading = false;
+        this.cancelRequestId = null;
+        this.cancelSuccess = 'Demande annulée. Le client le verra sur sa page.';
+        this.loadRequests();
+      },
+      error: (error) => {
+        this.cancelLoading = false;
+        this.cancelError = toApiError(error).message;
         this.cdr.markForCheck();
       },
     });

@@ -44,5 +44,10 @@ public record ReceivedRequestResponse(
         boolean canComplete,
         /** US13: review left by the customer on the completed job, null if none. */
         Integer reviewRating,
-        String reviewComment) {
+        String reviewComment,
+        /** US15: true if the customer cancelled, false if the provider did, null if the request is not cancelled. */
+        Boolean cancelledByCustomer,
+        String cancelReason,
+        /** US15: the provider can still cancel (the job is not done). */
+        boolean canCancel) {
 }

@@ -5,6 +5,9 @@
     <p>Besoins signalés par des habitants dans votre zone d'intervention.</p>
   </div>
 
+  @if (cancelSuccess) {
+    <p class="appointment-success" role="status">✓ {{ cancelSuccess }}</p>
+  }
   @if (appointmentSuccess) {
     <p class="appointment-success" role="status">✓ {{ appointmentSuccess }}</p>
   }
@@ -54,6 +57,15 @@
               {{ request.governorateName }}
               · Publié le {{ request.createdAt | date:'dd/MM/yyyy HH:mm' }}
             </p>
+
+            <!-- US15 : annulation -->
+            @if (request.status === 'CANCELLED') {
+              <p class="cancelled-info" role="status">
+                <span aria-hidden="true">✖</span>
+                <b>{{ request.cancelledByCustomer ? 'Annulée par le client' : 'Annulée par vous' }}</b>
+                @if (request.cancelReason) { · Motif : {{ request.cancelReason }} }
+              </p>
+            }
 
             @if (request.status === 'SUBMITTED') {
               <div class="request-actions">
@@ -182,6 +194,29 @@
                   </form>
                 }
               </div>
+            }
+
+            <!-- US15 : le prestataire peut annuler tant que le travail n'est pas terminé -->
+            @if (request.canCancel) {
+              @if (cancelRequestId === request.id) {
+                <form class="quote-form cancel-form" (ngSubmit)="submitCancel()">
+                  <p>Annuler cette demande ? <b>Cette décision est définitive</b> : le devis en attente et le rendez-vous seront annulés aussi.</p>
+                  <label for="cancel-{{ request.id }}">Motif (facultatif)</label>
+                  <textarea id="cancel-{{ request.id }}" name="cancelReason" rows="2" maxlength="500"
+                    [(ngModel)]="cancelReason" placeholder="Ex : indisponible à cette date…"></textarea>
+                  @if (cancelError) {
+                    <p class="quote-error" role="alert">{{ cancelError }}</p>
+                  }
+                  <button type="submit" class="btn-reject" [disabled]="cancelLoading">
+                    {{ cancelLoading ? 'Annulation...' : 'Oui, annuler la demande' }}
+                  </button>
+                  <button type="button" (click)="cancelRequestId = null">Non, garder la demande</button>
+                </form>
+              } @else {
+                <div class="request-actions">
+                  <button type="button" class="btn-reject" (click)="openCancelForm(request.id)">Annuler la demande</button>
+                </div>
+              }
             }
 
           </div>

@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import com.nearu.backend.cancellation.CancellationService;
 import com.nearu.backend.servicerequest.dto.ReceivedRequestResponse;
 import com.nearu.backend.servicerequest.dto.RequestTargetResponse;
 import com.nearu.backend.servicerequest.dto.RequestTargetResponse.ServiceOption;
@@ -102,6 +103,7 @@ public class ServiceRequestLookupRepository {
                        r.status, r.created_at,
                        a.scheduled_start, a.scheduled_end, aq.proposed_start AS quote_start,
                        rv.rating AS review_rating, rv.comment AS review_comment,
+                       (r.cancelled_by = r.customer_id) AS cancelled_by_customer, r.cancel_reason,
                        EXISTS (SELECT 1 FROM status_history h
                                WHERE h.entity_type = 'APPOINTMENT' AND h.entity_id = r.id
                                  AND h.to_status = 'DECLINED') AS appointment_declined
@@ -113,7 +115,7 @@ public class ServiceRequestLookupRepository {
                 LEFT JOIN quotes aq ON aq.request_id = r.id AND aq.status = 'ACCEPTED'
                 LEFT JOIN reviews rv ON rv.appointment_id = a.id
                WHERE r.professional_id = :professionalId
-  AND r.status IN ('SUBMITTED', 'QUOTED', 'QUOTE_ACCEPTED', 'SCHEDULED', 'COMPLETED')
+  AND r.status IN ('SUBMITTED', 'QUOTED', 'QUOTE_ACCEPTED', 'SCHEDULED', 'COMPLETED', 'CANCELLED')
                 ORDER BY r.created_at DESC
                 """)
             .param("professionalId", professionalId)
@@ -134,7 +136,9 @@ public class ServiceRequestLookupRepository {
                 instant(rs, "scheduled_end"), instant(rs, "quote_start"),
                 rs.getBoolean("appointment_declined") && rs.getTimestamp("scheduled_start") == null,
                 status == ServiceRequestStatus.QUOTE_ACCEPTED, status == ServiceRequestStatus.SCHEDULED,
-                rs.getObject("review_rating", Integer.class), rs.getString("review_comment"));
+                rs.getObject("review_rating", Integer.class), rs.getString("review_comment"),
+                status == ServiceRequestStatus.CANCELLED ? rs.getObject("cancelled_by_customer", Boolean.class) : null,
+                rs.getString("cancel_reason"), CancellationService.canCancel(status));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

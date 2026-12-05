@@ -90,6 +90,11 @@ export interface ReceivedRequest {
   /** US13 : note (1 à 5) et commentaire laissés par le client sur le travail terminé, null si aucun avis. */
   reviewRating: number | null;
   reviewComment: string | null;
+  /** US15 : vrai si le client a annulé, faux si c'est le prestataire, null si la demande n'est pas annulée. */
+  cancelledByCustomer: boolean | null;
+  cancelReason: string | null;
+  /** US15 : le prestataire peut encore annuler (travail pas terminé). */
+  canCancel: boolean;
 }
 /** Informations envoyées pour créer un devis. */
 export interface CreateQuote {
@@ -154,6 +159,10 @@ proposeAppointment(requestId: string, start: string): Observable<void> {
 /** US12 : marque le travail comme terminé. */
 completeRequest(requestId: string): Observable<void> {
   return this.http.patch<void>(`/api/service-requests/${encodeURIComponent(requestId)}/complete`, {});
+}
+/** US15 : le prestataire annule la demande (motif facultatif). */
+cancelRequest(requestId: string, reason: string): Observable<void> {
+  return this.http.patch<void>(`/api/service-requests/${encodeURIComponent(requestId)}/cancel`, { reason });
 }
 getMyQuotes(): Observable<QuoteResponse[]> {
   return this.http.get<QuoteResponse[]>('/api/service-requests/quotes');

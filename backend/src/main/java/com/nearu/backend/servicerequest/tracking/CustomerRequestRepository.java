@@ -114,6 +114,21 @@ public class CustomerRequestRepository {
             .list();
     }
 
+    /** US15: who cancelled the request (customer or provider id) and the optional reason. */
+    public record CancellationInfo(UUID cancelledBy, String reason) {
+    }
+
+    public Optional<CancellationInfo> findCancellation(UUID requestId) {
+        return jdbc.sql("""
+                SELECT cancelled_by, cancel_reason FROM service_requests
+                WHERE id = :requestId AND status = 'CANCELLED'
+                """)
+            .param("requestId", requestId)
+            .query((rs, rowNum) -> new CancellationInfo(rs.getObject("cancelled_by", UUID.class),
+                    rs.getString("cancel_reason")))
+            .optional();
+    }
+
     /** Review left on the request (US13), through its appointment. */
     public Optional<ReviewView> findReview(UUID requestId) {
         return jdbc.sql("""
@@ -217,7 +232,7 @@ public class CustomerRequestRepository {
                 rs.getObject("preferred_date", LocalDate.class), rs.getObject("preferred_time", LocalTime.class),
                 rs.getString("governorate_name"), rs.getString("address_line"), rs.getString("address_note"), status,
                 status.getLabel(), rs.getObject("professional_id", UUID.class), rs.getString("display_name"),
-                instant(rs, "created_at"), instant(rs, "updated_at"), List.of(), null, null, false);
+                instant(rs, "created_at"), instant(rs, "updated_at"), List.of(), null, null, false, null, false);
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

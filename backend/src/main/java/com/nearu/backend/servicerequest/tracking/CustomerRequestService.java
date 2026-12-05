@@ -16,6 +16,7 @@ import com.nearu.backend.servicerequest.ServiceRequestStatus;
 import com.nearu.backend.servicerequest.tracking.CustomerRequestRepository.QuoteDecisionRow;
 import com.nearu.backend.servicerequest.tracking.CustomerRequestRepository.QuoteRow;
 import com.nearu.backend.servicerequest.tracking.dto.AppointmentView;
+import com.nearu.backend.servicerequest.tracking.dto.CancellationView;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestDetail;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestSummary;
 import com.nearu.backend.servicerequest.tracking.dto.QuoteView;
@@ -65,7 +66,12 @@ public class CustomerRequestService {
             .map(times -> toAppointmentView(times, request.status()))
             .orElse(null);
         return request.withQuotes(quotes).withAppointment(appointment)
-            .withReview(repository.findReview(requestId).orElse(null));
+            .withReview(repository.findReview(requestId).orElse(null))
+            .withCancellation(repository.findCancellation(requestId)
+                .map(info -> new CancellationView(
+                        customerId.equals(info.cancelledBy()) ? "Annulée par vous" : "Annulée par le prestataire",
+                        info.reason()))
+                .orElse(null));
     }
 
     /** US11: the request status tells whether the slot is only proposed, confirmed, or the job is done. */
