@@ -44,6 +44,8 @@ describe('RequestDetailPage', () => {
     updatedAt: '2026-11-17T09:00:00Z',
     quotes: [quote()],
     appointment: null,
+    review: null,
+    canReview: false,
     ...over,
   });
 
@@ -171,6 +173,34 @@ describe('RequestDetailPage', () => {
 
     expect(el(fixture).textContent).toContain('Statut : Rendez-vous confirmé');
     expect(button(fixture, 'Confirmer ce créneau')).toBeUndefined();
+  });
+
+  it('lets the customer review a completed job, then shows the review (US13)', async () => {
+    const accepted = quote({ status: 'ACCEPTED', statusLabel: 'Devis accepté', canDecide: false });
+    const completed = { status: 'COMPLETED' as const, statusLabel: 'Terminée', quotes: [accepted] };
+    const fixture = await render();
+    http.expectOne('/api/service-requests/mine/r-1').flush(detail({ ...completed, canReview: true }));
+    await fixture.whenStable();
+
+    expect(el(fixture).textContent).toContain('Laisser un avis');
+    fixture.componentInstance.reviewRating = 5;
+    fixture.componentInstance.reviewComment = '  Travail propre et rapide.  ';
+    button(fixture, 'Publier mon avis')!.click();
+
+    const req = http.expectOne('/api/service-requests/mine/r-1/review');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ rating: 5, comment: 'Travail propre et rapide.' });
+    req.flush(null, { status: 201, statusText: 'Created' });
+    http.expectOne('/api/service-requests/mine/r-1').flush(
+      detail({ ...completed, review: { rating: 5, comment: 'Travail propre et rapide.', createdAt: '2026-12-05T10:00:00Z' } }),
+    );
+    await fixture.whenStable();
+
+    const content = el(fixture).textContent ?? '';
+    expect(content).toContain('Votre avis');
+    expect(content).toContain('5/5 · Excellent');
+    expect(content).toContain('Travail propre et rapide.');
+    expect(button(fixture, 'Publier mon avis')).toBeUndefined();
   });
 
   it('says when no quote has been received yet', async () => {

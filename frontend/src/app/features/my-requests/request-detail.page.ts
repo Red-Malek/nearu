@@ -1,9 +1,19 @@
 import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { toApiError } from '../../core/api-error';
 import { MyRequestDetail, MyRequestsService, statusTone } from '../../core/my-requests.service';
 import { formatDateTime, formatDuration, formatLocalDate, formatTnd } from './format';
+
+/** Notes possibles, toujours écrites en toutes lettres (pas seulement des étoiles). */
+const RATINGS = [
+  { value: 5, label: '5/5 · Excellent' },
+  { value: 4, label: '4/5 · Très bien' },
+  { value: 3, label: '3/5 · Correct' },
+  { value: 2, label: '2/5 · Décevant' },
+  { value: 1, label: '1/5 · Très mauvais' },
+];
 
 /**
  * Détail d'une demande (US10, critère 2 : les devis reçus s'affichent) et décision sur le devis (US09).
@@ -12,7 +22,7 @@ import { formatDateTime, formatDuration, formatLocalDate, formatTnd } from './fo
 @Component({
   selector: 'app-request-detail-page',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, FormsModule],
   templateUrl: './request-detail.page.html',
   styleUrls: ['./my-requests.scss', './request-detail.page.scss'],
 })
@@ -34,6 +44,14 @@ export class RequestDetailPage implements OnInit {
   readonly appointmentBusy = signal(false);
   readonly appointmentError = signal<string | null>(null);
   readonly appointmentDone = signal<string | null>(null);
+
+  /** US13 : formulaire d'avis. */
+  readonly ratings = RATINGS;
+  reviewRating: number | null = null;
+  reviewComment = '';
+  readonly reviewBusy = signal(false);
+  readonly reviewError = signal<string | null>(null);
+  readonly reviewDone = signal<string | null>(null);
 
   readonly tone = statusTone;
   readonly tnd = formatTnd;
@@ -85,6 +103,36 @@ export class RequestDetailPage implements OnInit {
         this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
       },
     });
+  }
+
+  /** US13 : envoie l'avis, puis recharge la demande pour l'afficher en lecture seule. */
+  sendReview(): void {
+    if (this.reviewBusy()) return;
+    if (this.reviewRating === null) {
+      this.reviewError.set('Choisissez une note de 1 à 5.');
+      return;
+    }
+    if (!this.reviewComment.trim()) {
+      this.reviewError.set('Le commentaire est obligatoire.');
+      return;
+    }
+    this.reviewBusy.set(true);
+    this.reviewError.set(null);
+    this.api.createReview(this.id(), this.reviewRating, this.reviewComment.trim()).subscribe({
+      next: () => {
+        this.reviewBusy.set(false);
+        this.reviewDone.set('Merci ! Votre avis est publié sur le profil du prestataire.');
+        this.api.get(this.id()).subscribe({ next: (r) => this.request.set(r) });
+      },
+      error: (e) => {
+        this.reviewBusy.set(false);
+        this.reviewError.set(toApiError(e).message);
+      },
+    });
+  }
+
+  ratingLabel(value: number): string {
+    return RATINGS.find((r) => r.value === value)?.label ?? `${value}/5`;
   }
 
   ask(quoteId: string, decision: 'accept' | 'reject'): void {

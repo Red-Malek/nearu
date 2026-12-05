@@ -87,6 +87,9 @@ export interface ReceivedRequest {
   canProposeAppointment: boolean;
   /** US12 : rendez-vous confirmé, le travail peut être marqué terminé. */
   canComplete: boolean;
+  /** US13 : note (1 à 5) et commentaire laissés par le client sur le travail terminé, null si aucun avis. */
+  reviewRating: number | null;
+  reviewComment: string | null;
 }
 /** Informations envoyées pour créer un devis. */
 export interface CreateQuote {

@@ -24,3 +24,23 @@ h3 { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
 .confirm { padding: 14px; border-radius: 14px; background: var(--peach); }
 .confirm p { margin: 0 0 12px; font-size: 14px; }
 @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } dl div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* US13 : avis du client */
+.review { display: grid; gap: 12px; }
+.review h2, .review .alert, .review p { margin: 0; }
+.review form { display: grid; gap: 12px; }
+.r-rating { font-size: 1.05rem; }
+.r-rating span { color: #FF7417; }
+.r-comment { white-space: pre-line; }
+.r-choices { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.r-choices legend { font-weight: 700; margin-bottom: 8px; }
+.r-choice {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border: 1px solid #d6deeb; border-radius: 999px; cursor: pointer; background: #fff;
+}
+.r-choice.selected { border-color: #0B2343; background: #EAF0FA; font-weight: 700; }
+.r-label { font-weight: 700; }
+.review textarea {
+  width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #d6deeb; border-radius: 12px;
+  font: inherit; resize: vertical;
+}

@@ -210,3 +210,9 @@
   color: #1d6b3a;
   font-weight: 600;
 }
+
+/* US13 : avis du client sur le travail terminé */
+.review-comment {
+  font-style: italic;
+  white-space: pre-line;
+}
