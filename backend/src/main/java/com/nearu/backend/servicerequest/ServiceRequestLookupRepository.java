@@ -101,6 +101,7 @@ public class ServiceRequestLookupRepository {
                        g.name AS governorate_name, r.address_line, r.address_note, r.lat, r.lng,
                        r.status, r.created_at,
                        a.scheduled_start, a.scheduled_end, aq.proposed_start AS quote_start,
+                       rv.rating AS review_rating, rv.comment AS review_comment,
                        EXISTS (SELECT 1 FROM status_history h
                                WHERE h.entity_type = 'APPOINTMENT' AND h.entity_id = r.id
                                  AND h.to_status = 'DECLINED') AS appointment_declined
@@ -110,6 +111,7 @@ public class ServiceRequestLookupRepository {
                 JOIN governorates g ON g.id = r.governorate_id
                 LEFT JOIN appointments a ON a.service_request_id = r.id
                 LEFT JOIN quotes aq ON aq.request_id = r.id AND aq.status = 'ACCEPTED'
+                LEFT JOIN reviews rv ON rv.appointment_id = a.id
                WHERE r.professional_id = :professionalId
   AND r.status IN ('SUBMITTED', 'QUOTED', 'QUOTE_ACCEPTED', 'SCHEDULED', 'COMPLETED')
                 ORDER BY r.created_at DESC
@@ -131,7 +133,8 @@ public class ServiceRequestLookupRepository {
                 rs.getTimestamp("created_at").toInstant(), instant(rs, "scheduled_start"),
                 instant(rs, "scheduled_end"), instant(rs, "quote_start"),
                 rs.getBoolean("appointment_declined") && rs.getTimestamp("scheduled_start") == null,
-                status == ServiceRequestStatus.QUOTE_ACCEPTED, status == ServiceRequestStatus.SCHEDULED);
+                status == ServiceRequestStatus.QUOTE_ACCEPTED, status == ServiceRequestStatus.SCHEDULED,
+                rs.getObject("review_rating", Integer.class), rs.getString("review_comment"));
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

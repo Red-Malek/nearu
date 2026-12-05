@@ -57,6 +57,13 @@ export interface AppointmentView {
   canRespond: boolean;
 }
 
+/** Avis laissé par le client sur un travail terminé (ReviewView.java, US13). */
+export interface ReviewView {
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
+
 /** Détail d'une demande avec tous ses devis, du plus récent au plus ancien (MyRequestDetail.java). */
 export interface MyRequestDetail {
   id: string;
@@ -79,6 +86,10 @@ export interface MyRequestDetail {
   quotes: QuoteView[];
   /** Rendez-vous (US11), ou null s'il n'y en a pas encore. */
   appointment: AppointmentView | null;
+  /** Avis du client (US13), ou null. */
+  review: ReviewView | null;
+  /** US13 : travail terminé et pas encore d'avis. */
+  canReview: boolean;
 }
 
 /** Suivi des demandes (US10) et décision sur le devis (US09), client connecté. */
@@ -111,6 +122,11 @@ export class MyRequestsService {
   /** US11 : le client refuse le créneau ; le prestataire pourra en proposer un autre. */
   declineAppointment(requestId: string): Observable<void> {
     return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/appointment/decline`, {});
+  }
+
+  /** US13 : le client note le travail terminé (1 à 5) et laisse un commentaire. */
+  createReview(requestId: string, rating: number, comment: string): Observable<void> {
+    return this.http.post<void>(`${this.url}/${encodeURIComponent(requestId)}/review`, { rating, comment });
   }
 
   private quoteUrl(requestId: string, quoteId: string, decision: 'accept' | 'reject'): string {

@@ -64,7 +64,8 @@ public class CustomerRequestService {
         AppointmentView appointment = repository.findAppointment(requestId)
             .map(times -> toAppointmentView(times, request.status()))
             .orElse(null);
-        return request.withQuotes(quotes).withAppointment(appointment);
+        return request.withQuotes(quotes).withAppointment(appointment)
+            .withReview(repository.findReview(requestId).orElse(null));
     }
 
     /** US11: the request status tells whether the slot is only proposed, confirmed, or the job is done. */

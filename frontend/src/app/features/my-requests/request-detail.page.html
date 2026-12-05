@@ -64,6 +64,41 @@
             </section>
           }
 
+          @if (r.review || r.canReview) {
+            <section class="card review">
+              <h2>{{ r.review ? 'Votre avis' : 'Laisser un avis' }}</h2>
+              @if (reviewDone(); as done) { <p class="alert ok" role="status">{{ done }}</p> }
+
+              @if (r.review; as rv) {
+                <p class="r-rating"><span aria-hidden="true">★</span> <b>{{ ratingLabel(rv.rating) }}</b></p>
+                <p class="r-comment">{{ rv.comment }}</p>
+                <p class="muted">Publié le {{ dateTime(rv.createdAt) }}</p>
+              } @else {
+                <p class="muted">Le travail est terminé. Partagez votre expérience avec {{ r.professionalName }} : votre avis aidera les autres clients.</p>
+                <form (ngSubmit)="sendReview()" novalidate>
+                  <fieldset class="r-choices">
+                    <legend>Votre note</legend>
+                    @for (option of ratings; track option.value) {
+                      <label class="r-choice" [class.selected]="reviewRating === option.value">
+                        <input type="radio" name="rating" [value]="option.value" [(ngModel)]="reviewRating" />
+                        {{ option.label }}
+                      </label>
+                    }
+                  </fieldset>
+                  <label class="r-label" for="review-comment">Votre commentaire</label>
+                  <textarea id="review-comment" name="comment" rows="4" maxlength="1000" [(ngModel)]="reviewComment"
+                    placeholder="Ex : ponctuel, travail propre, prix respecté…"></textarea>
+                  @if (reviewError(); as message) { <p class="alert" role="alert">{{ message }}</p> }
+                  <div class="actions">
+                    <button class="btn orange" type="submit" [disabled]="reviewBusy()">
+                      {{ reviewBusy() ? 'Envoi…' : 'Publier mon avis' }}
+                    </button>
+                  </div>
+                </form>
+              }
+            </section>
+          }
+
           <section class="card quotes">
             <h2>{{ r.quotes.length > 1 ? 'Devis reçus' : 'Devis' }}</h2>
             @if (decisionDone(); as done) { <p class="alert ok" role="status">{{ done }}</p> }

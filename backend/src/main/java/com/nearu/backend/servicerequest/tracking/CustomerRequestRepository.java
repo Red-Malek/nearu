@@ -18,6 +18,7 @@ import com.nearu.backend.servicerequest.RequestTiming;
 import com.nearu.backend.servicerequest.ServiceRequestStatus;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestDetail;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestSummary;
+import com.nearu.backend.servicerequest.tracking.dto.ReviewView;
 
 /**
  * Lectures et mises à jour SQL du suivi des demandes (US10) et de la décision sur le devis (US09).
@@ -113,6 +114,20 @@ public class CustomerRequestRepository {
             .list();
     }
 
+    /** Review left on the request (US13), through its appointment. */
+    public Optional<ReviewView> findReview(UUID requestId) {
+        return jdbc.sql("""
+                SELECT rv.rating, rv.comment, rv.created_at
+                FROM reviews rv
+                JOIN appointments a ON a.id = rv.appointment_id
+                WHERE a.service_request_id = :requestId
+                """)
+            .param("requestId", requestId)
+            .query((rs, rowNum) -> new ReviewView(rs.getInt("rating"), rs.getString("comment"),
+                    instant(rs, "created_at")))
+            .optional();
+    }
+
     /** Start and end of the appointment of the request (US11), if one was proposed. */
     public record AppointmentTimes(Instant start, Instant end) {
     }
@@ -202,7 +217,7 @@ public class CustomerRequestRepository {
                 rs.getObject("preferred_date", LocalDate.class), rs.getObject("preferred_time", LocalTime.class),
                 rs.getString("governorate_name"), rs.getString("address_line"), rs.getString("address_note"), status,
                 status.getLabel(), rs.getObject("professional_id", UUID.class), rs.getString("display_name"),
-                instant(rs, "created_at"), instant(rs, "updated_at"), List.of(), null);
+                instant(rs, "created_at"), instant(rs, "updated_at"), List.of(), null, null, false);
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

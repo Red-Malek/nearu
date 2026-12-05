@@ -135,6 +135,13 @@
                   <p><span aria-hidden="true">✔</span> <b>Travail terminé</b>
                     @if (request.appointmentStart) { · rendez-vous du {{ request.appointmentStart | date:'dd/MM/yyyy HH:mm' }} }
                   </p>
+                  <!-- US13 : avis du client -->
+                  @if (request.reviewRating !== null) {
+                    <p><span aria-hidden="true">★</span> <b>Avis du client : {{ request.reviewRating }}/5</b></p>
+                    <p class="review-comment">« {{ request.reviewComment }} »</p>
+                  } @else {
+                    <p>Le client n’a pas encore laissé d’avis.</p>
+                  }
                 } @else if (request.status === 'SCHEDULED') {
                   <p><span aria-hidden="true">✓</span> <b>Rendez-vous confirmé</b> le
                     {{ request.appointmentStart | date:'dd/MM/yyyy HH:mm' }} (fin prévue {{ request.appointmentEnd | date:'HH:mm' }})</p>
