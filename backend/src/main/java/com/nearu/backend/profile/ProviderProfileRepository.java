@@ -17,6 +17,8 @@ public class ProviderProfileRepository {
                    p.bio,
                    g.name AS city,
                    p.service_radius_km,
+                   ROUND(p.avg_rating, 1) AS avg_rating,
+                   p.review_count,
                    ARRAY(
                        SELECT c.name
                        FROM professional_services ps
@@ -45,8 +47,30 @@ public class ProviderProfileRepository {
                         rs.getString("bio"),
                         rs.getString("city"),
                         rs.getInt("service_radius_km"),
-                        toList(rs.getArray("services"))))
+                        toList(rs.getArray("services")),
+                        rs.getDouble("avg_rating"),
+                        rs.getInt("review_count"),
+                        List.of()))
                 .optional();
+    }
+
+    /** US14: published reviews of the provider, newest first (hidden reviews are never shown). */
+    public List<PublicReview> findPublishedReviews(UUID professionalId) {
+        return jdbc.sql("""
+                SELECT r.rating, r.comment, r.created_at, u.full_name
+                FROM reviews r
+                JOIN users u ON u.id = r.customer_id
+                WHERE r.professional_id = :id AND r.status = 'PUBLISHED'
+                ORDER BY r.created_at DESC
+                LIMIT 50
+                """)
+                .param("id", professionalId)
+                .query((rs, i) -> new PublicReview(
+                        rs.getInt("rating"),
+                        rs.getString("comment"),
+                        PublicReview.shortName(rs.getString("full_name")),
+                        rs.getTimestamp("created_at").toInstant()))
+                .list();
     }
 
     private static List<String> toList(java.sql.Array array) throws SQLException {

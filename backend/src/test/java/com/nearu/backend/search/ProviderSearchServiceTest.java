@@ -16,7 +16,7 @@ class ProviderSearchServiceTest {
 
     @Test
     void passesCategoryAndCityToRepository() {
-        var ahmed = new ProviderSearchResult(UUID.randomUUID(), "Ahmed Trabelsi", "Ariana", List.of("Électricité"));
+        var ahmed = new ProviderSearchResult(UUID.randomUUID(), "Ahmed Trabelsi", "Ariana", List.of("Électricité"), 4.5, 2);
         when(repository.search("electricite", "ariana")).thenReturn(List.of(ahmed));
 
         assertThat(service.search("electricite", "ariana")).containsExactly(ahmed);

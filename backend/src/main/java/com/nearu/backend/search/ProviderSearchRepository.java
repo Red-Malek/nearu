@@ -17,6 +17,8 @@ public class ProviderSearchRepository {
             SELECT p.user_id,
                    p.display_name,
                    g.name AS city,
+                   ROUND(p.avg_rating, 1) AS avg_rating,
+                   p.review_count,
                    ARRAY(
                        SELECT c.name
                        FROM professional_services ps
@@ -50,7 +52,9 @@ public class ProviderSearchRepository {
                         rs.getObject("user_id", UUID.class),
                         rs.getString("display_name"),
                         rs.getString("city"),
-                        toList(rs.getArray("services"))))
+                        toList(rs.getArray("services")),
+                        rs.getDouble("avg_rating"),
+                        rs.getInt("review_count")))
                 .list();
     }
 
