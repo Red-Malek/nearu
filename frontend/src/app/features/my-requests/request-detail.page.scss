@@ -1,3 +1,49 @@
+.back { display: inline-block; margin-bottom: 18px; color: var(--muted); font-size: 14px; }
+.head { display: grid; gap: 8px; justify-items: start; margin-bottom: 24px; }
+.grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; align-items: start; }
+dl { margin: 0 0 16px; display: grid; gap: 10px; }
+dl div { display: grid; grid-template-columns: 140px 1fr; gap: 10px; font-size: 14px; }
+dt { color: var(--muted); }
+dd { margin: 0; font-weight: 600; }
+dd a { color: #1f4f9a; }
+dd small { color: var(--muted); font-weight: 500; }
+h3 { margin: 0 0 6px; font-size: 14px; color: var(--muted); }
+.desc { margin: 0 0 16px; white-space: pre-line; font-size: 15px; }
+.quotes { display: grid; gap: 14px; }
+.quotes h2 { margin: 0; }
+.quote { padding: 16px; border: 1px solid var(--line); border-radius: 16px; }
+.quote.highlight { border-color: #f6c9a6; box-shadow: 0 10px 26px rgba(244, 123, 32, .12); }
+.quote .alert { margin: 0; }
+.amount { margin: 0; font-family: Fraunces, Georgia, serif; font-size: 34px; font-weight: 800; }
+.q-status { margin: 0 0 12px; font-size: 14px; }
+.appointment { display: grid; gap: 12px; }
+.appointment h2 { margin: 0; }
+.appointment .alert { margin: 0; }
+.a-status { margin: 0; display: flex; gap: 8px; align-items: center; font-size: 15px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.confirm { padding: 14px; border-radius: 14px; background: var(--peach); }
+.confirm p { margin: 0 0 12px; font-size: 14px; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } dl div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* US13 : avis du client */
+.review { display: grid; gap: 12px; }
+.review h2, .review .alert, .review p { margin: 0; }
+.review form { display: grid; gap: 12px; }
+.r-rating { font-size: 1.05rem; }
+.r-rating span { color: #FF7417; }
+.r-comment { white-space: pre-line; }
+.r-choices { display: flex; flex-wrap: wrap; gap: 8px; border: 0; padding: 0; margin: 0; }
+.r-choices legend { font-weight: 700; margin-bottom: 8px; }
+.r-choice {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border: 1px solid #d6deeb; border-radius: 999px; cursor: pointer; background: #fff;
+}
+.r-choice.selected { border-color: #0B2343; background: #EAF0FA; font-weight: 700; }
+.r-label { font-weight: 700; }
+.review textarea {
+  width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #d6deeb; border-radius: 12px;
+  font: inherit; resize: vertical;
+}
 
 /* US15 : annulation */
 .cancelled-info { margin: 0 0 16px; }
