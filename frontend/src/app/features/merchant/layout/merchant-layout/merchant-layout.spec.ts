@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { MerchantLayout } from './merchant-layout';
 
 describe('MerchantLayout', () => {
@@ -8,6 +9,8 @@ describe('MerchantLayout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MerchantLayout],
+      // The menu uses routerLink, which needs the router (provided by the app at runtime)
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(MerchantLayout);
