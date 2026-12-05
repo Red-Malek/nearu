@@ -21,7 +21,7 @@
     <div class="quote-card" *ngFor="let quote of quotes">
       <div class="quote-header">
         <h3>Devis #{{ quote.id.slice(0, 8) }}</h3>
-        <span class="status">{{ quote.status }}</span>
+        <span class="status">{{ statusLabel(quote.status) }}</span>
       </div>
 
       <div class="quote-details">

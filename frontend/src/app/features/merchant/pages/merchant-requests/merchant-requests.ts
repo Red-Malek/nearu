@@ -114,6 +114,8 @@ submitQuote(): void {
       this.quoteLoading = false;
       this.quoteSuccess = 'Votre devis a été envoyé avec succès.';
       this.selectedRequestId = null;
+      // Reload so the request shows « Devis envoyé » right away (avoids sending the quote twice)
+      this.loadRequests();
       this.cdr.markForCheck();
     },
     error: (error) => {

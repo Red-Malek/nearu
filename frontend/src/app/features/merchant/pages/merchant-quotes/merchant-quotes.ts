@@ -13,6 +13,15 @@ import {
   QuoteResponse,
 } from '../../../../core/service-request.service';
 
+const QUOTE_STATUS_LABELS: Record<string, string> = {
+  PENDING: 'En attente',
+  ACCEPTED: 'Accepté',
+  REJECTED: 'Refusé',
+  WITHDRAWN: 'Retiré',
+  EXPIRED: 'Expiré',
+  CANCELLED: 'Annulé',
+};
+
 @Component({
   selector: 'app-merchant-quotes',
   imports: [CommonModule],
@@ -29,6 +38,11 @@ export class MerchantQuotes implements OnInit {
 
   ngOnInit(): void {
     this.loadQuotes();
+  }
+
+  /** French label for a quote status code (the UI must never show the raw English code). */
+  statusLabel(status: string): string {
+    return QUOTE_STATUS_LABELS[status] ?? status;
   }
 
   loadQuotes(): void {
