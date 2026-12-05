@@ -27,6 +27,7 @@
             @if (p.city) {
               <p class="city"><span aria-hidden="true">⌖</span> {{ p.city }}</p>
             }
+            <p class="rating"><span aria-hidden="true">★</span> {{ rating(p.avgRating, p.reviewCount) }}</p>
           </div>
           <a class="request" routerLink="/demandes/nouvelle" [queryParams]="{ professionalId: p.id }">Envoyer une demande</a>
         </header>
@@ -53,6 +54,24 @@
             Rayon d’intervention : {{ p.serviceRadiusKm }} km.
           }
         </p>
+
+        <h2>Avis <em>clients</em></h2>
+        @if (p.reviews.length > 0) {
+          <p class="bio">Note moyenne : <b>{{ rating(p.avgRating, p.reviewCount) }}</b></p>
+          <ul class="reviews">
+            @for (r of p.reviews; track $index) {
+              <li class="review">
+                <p class="review-head">
+                  <b><span aria-hidden="true">★</span> {{ r.rating }}/5</b>
+                  <span class="review-meta">{{ r.author }} · {{ reviewDate(r.createdAt) }}</span>
+                </p>
+                <p class="review-comment">{{ r.comment }}</p>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="bio">Aucun avis pour le moment.</p>
+        }
       }
     }
   }

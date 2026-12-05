@@ -35,10 +35,21 @@ describe('ProfilePage', () => {
       city: 'Ariana',
       serviceRadiusKm: 15,
       services: ['Électricité', 'Plomberie'],
+      avgRating: 4.5,
+      reviewCount: 2,
+      reviews: [
+        { rating: 5, comment: 'Travail propre et rapide.', author: 'Yasmine M.', createdAt: '2026-12-05T10:00:00Z' },
+        { rating: 4, comment: 'Ponctuel.', author: 'Ali S.', createdAt: '2026-12-04T10:00:00Z' },
+      ],
     });
     await fixture.whenStable();
 
     const content = text(fixture);
+    // US14: average written in words and the list of reviews (short author name only)
+    expect(content).toContain('4,5/5 · 2 avis');
+    expect(content).toContain('Travail propre et rapide.');
+    expect(content).toContain('Yasmine M.');
+    expect(content).toContain('Ponctuel.');
     expect(content).toContain('Ahmed Trabelsi');
     expect(content).toContain('Électricité · Plomberie');
     expect(content).toContain('Ariana et ses alentours, dans un rayon de 15 km');
@@ -55,10 +66,15 @@ describe('ProfilePage', () => {
       city: null,
       serviceRadiusKm: 10,
       services: [],
+      avgRating: 0,
+      reviewCount: 0,
+      reviews: [],
     });
     await fixture.whenStable();
 
     expect(text(fixture)).toContain('pas encore ajouté de description');
+    // US14 criterion 2: without reviews, « Aucun avis » is shown
+    expect(text(fixture)).toContain('Aucun avis');
   });
 
   it('shows a clear error page when the profile does not exist', async () => {

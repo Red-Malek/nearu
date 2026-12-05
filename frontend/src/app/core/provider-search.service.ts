@@ -7,6 +7,9 @@ export interface ProviderSearchResult {
   name: string;
   city: string;
   services: string[];
+  /** US14 : moyenne des avis publiés (0 s'il n'y en a pas) et leur nombre. */
+  avgRating: number;
+  reviewCount: number;
 }
 
 @Injectable({ providedIn: 'root' })

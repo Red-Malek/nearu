@@ -21,6 +21,7 @@ public class ProviderProfileService {
     public ProviderProfile getProfile(String id) {
         return parse(id)
                 .flatMap(repository::findActiveById)
+                .map(profile -> profile.withReviews(repository.findPublishedReviews(profile.id())))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prestataire introuvable"));
     }
 

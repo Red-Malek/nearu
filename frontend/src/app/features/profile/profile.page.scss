@@ -159,3 +159,37 @@ h2 {
     align-items: flex-start;
   }
 }
+
+/* US14 : note moyenne et avis clients */
+.rating {
+  margin: 4px 0 0;
+  font-weight: 700;
+  span { color: #FF7417; }
+}
+
+.reviews {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.review {
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: #F5F7FB;
+}
+
+.review-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: baseline;
+  margin: 0 0 6px;
+  span[aria-hidden] { color: #FF7417; }
+}
+
+.review-meta { color: #647795; font-size: 0.9rem; }
+
+.review-comment { margin: 0; white-space: pre-line; }

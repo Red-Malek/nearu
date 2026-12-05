@@ -179,3 +179,10 @@ h1 {
     align-items: stretch;
   }
 }
+
+/* US14 : note moyenne sur la carte */
+.rating {
+  margin: 4px 0 0;
+  font-weight: 700;
+  span { color: #FF7417; }
+}

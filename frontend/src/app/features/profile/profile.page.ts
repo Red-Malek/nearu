@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 import { ProviderProfile, ProviderProfileService } from '../../core/provider-profile.service';
+import { formatRating } from '../../core/rating';
 
 type Status = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -21,6 +22,7 @@ export class ProfilePage {
 
   readonly profile = signal<ProviderProfile | null>(null);
   readonly status = signal<Status>('loading');
+  readonly rating = formatRating;
 
   constructor() {
     // Browser only: the route is client-rendered, there is no API at build time.
@@ -43,6 +45,11 @@ export class ProfilePage {
           this.status.set('ready');
         });
     });
+  }
+
+  /** Date d'un avis, ex. « 5 décembre 2026 ». */
+  reviewDate(iso: string): string {
+    return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   initials(name: string): string {
