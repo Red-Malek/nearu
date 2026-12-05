@@ -5,6 +5,7 @@ import { EMPTY, catchError, switchMap, tap } from 'rxjs';
 import { Category, CategoryService } from '../../core/category.service';
 import { Governorate, GovernorateService } from '../../core/governorate.service';
 import { ProviderSearchResult, ProviderSearchService } from '../../core/provider-search.service';
+import { formatRating } from '../../core/rating';
 
 type Status = 'loading' | 'ready' | 'error';
 
@@ -29,6 +30,7 @@ export class SearchPage {
   readonly city = signal('');
   readonly providers = signal<ProviderSearchResult[]>([]);
   readonly status = signal<Status>('loading');
+  readonly rating = formatRating;
 
   constructor() {
     // Browser only: the route is client-rendered, there is no API at build time.

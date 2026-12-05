@@ -24,10 +24,13 @@ describe('SearchPage', () => {
     const fixture = await render();
     http
       .expectOne((r) => r.url === '/api/providers')
-      .flush([{ id: '1', name: 'Ahmed Trabelsi', city: 'Ariana', services: ['Plomberie', 'Électricité'] }]);
+      .flush([
+        { id: '1', name: 'Ahmed Trabelsi', city: 'Ariana', services: ['Plomberie', 'Électricité'], avgRating: 4.5, reviewCount: 3 },
+      ]);
     await fixture.whenStable();
 
     const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('4,5/5 · 3 avis');
     expect(text).toContain('Ahmed Trabelsi');
     expect(text).toContain('Plomberie · Électricité');
     expect(text).toContain('Ariana');
@@ -38,9 +41,10 @@ describe('SearchPage', () => {
     const fixture = await render();
     http
       .expectOne((r) => r.url === '/api/providers')
-      .flush([{ id: 'abc-123', name: 'Ahmed Trabelsi', city: 'Ariana', services: ['Électricité'] }]);
+      .flush([{ id: 'abc-123', name: 'Ahmed Trabelsi', city: 'Ariana', services: ['Électricité'], avgRating: 0, reviewCount: 0 }]);
     await fixture.whenStable();
 
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Aucun avis');
     const link = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('a.profile-link');
     expect(link?.textContent).toContain('Voir le profil');
     expect(link?.getAttribute('href')).toBe('/prestataires/abc-123');

@@ -2,6 +2,14 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
+/** Avis publié, affiché sur le profil (PublicReview.java, US14). L'auteur est réduit à « Prénom N. ». */
+export interface PublicReview {
+  rating: number;
+  comment: string;
+  author: string;
+  createdAt: string;
+}
+
 export interface ProviderProfile {
   id: string;
   name: string;
@@ -9,6 +17,11 @@ export interface ProviderProfile {
   city: string | null;
   serviceRadiusKm: number;
   services: string[];
+  /** US14 : moyenne des avis publiés (0 s'il n'y en a pas) et leur nombre. */
+  avgRating: number;
+  reviewCount: number;
+  /** Avis publiés, du plus récent au plus ancien. */
+  reviews: PublicReview[];
 }
 
 @Injectable({ providedIn: 'root' })
