@@ -28,11 +28,19 @@ public record MyRequestDetail(
         String professionalName,
         Instant createdAt,
         Instant updatedAt,
-        List<QuoteView> quotes) {
+        List<QuoteView> quotes,
+        /** Proposed or confirmed appointment (US11), or null. */
+        AppointmentView appointment) {
 
     public MyRequestDetail withQuotes(List<QuoteView> newQuotes) {
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, List.copyOf(newQuotes));
+                professionalName, createdAt, updatedAt, List.copyOf(newQuotes), appointment);
+    }
+
+    public MyRequestDetail withAppointment(AppointmentView newAppointment) {
+        return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
+                preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
+                professionalName, createdAt, updatedAt, quotes, newAppointment);
     }
 }

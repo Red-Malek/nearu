@@ -43,6 +43,7 @@ describe('RequestDetailPage', () => {
     createdAt: '2026-11-17T08:00:00Z',
     updatedAt: '2026-11-17T09:00:00Z',
     quotes: [quote()],
+    appointment: null,
     ...over,
   });
 
@@ -137,6 +138,39 @@ describe('RequestDetailPage', () => {
     const content = el(fixture).textContent ?? '';
     expect(content).toContain('la décision est définitive');
     expect(content).toContain('Statut : Devis refusé');
+  });
+
+  it('lets the customer confirm the proposed appointment (US11)', async () => {
+    const accepted = quote({ status: 'ACCEPTED', statusLabel: 'Devis accepté', canDecide: false });
+    const fixture = await render();
+    http.expectOne('/api/service-requests/mine/r-1').flush(
+      detail({
+        status: 'QUOTE_ACCEPTED',
+        statusLabel: 'Devis accepté',
+        quotes: [accepted],
+        appointment: { start: '2026-12-07T13:00:00Z', end: '2026-12-07T14:30:00Z', label: 'Créneau proposé : en attente de votre réponse', canRespond: true },
+      }),
+    );
+    await fixture.whenStable();
+
+    expect(el(fixture).textContent).toContain('Créneau proposé');
+    button(fixture, 'Confirmer ce créneau')!.click();
+
+    const req = http.expectOne('/api/service-requests/mine/r-1/appointment/confirm');
+    expect(req.request.method).toBe('POST');
+    req.flush(null, { status: 204, statusText: 'No Content' });
+    http.expectOne('/api/service-requests/mine/r-1').flush(
+      detail({
+        status: 'SCHEDULED',
+        statusLabel: 'Rendez-vous confirmé',
+        quotes: [accepted],
+        appointment: { start: '2026-12-07T13:00:00Z', end: '2026-12-07T14:30:00Z', label: 'Rendez-vous confirmé', canRespond: false },
+      }),
+    );
+    await fixture.whenStable();
+
+    expect(el(fixture).textContent).toContain('Statut : Rendez-vous confirmé');
+    expect(button(fixture, 'Confirmer ce créneau')).toBeUndefined();
   });
 
   it('says when no quote has been received yet', async () => {

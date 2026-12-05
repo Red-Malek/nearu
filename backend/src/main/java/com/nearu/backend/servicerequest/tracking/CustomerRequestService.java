@@ -15,6 +15,7 @@ import com.nearu.backend.common.error.ApiException;
 import com.nearu.backend.servicerequest.ServiceRequestStatus;
 import com.nearu.backend.servicerequest.tracking.CustomerRequestRepository.QuoteDecisionRow;
 import com.nearu.backend.servicerequest.tracking.CustomerRequestRepository.QuoteRow;
+import com.nearu.backend.servicerequest.tracking.dto.AppointmentView;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestDetail;
 import com.nearu.backend.servicerequest.tracking.dto.MyRequestSummary;
 import com.nearu.backend.servicerequest.tracking.dto.QuoteView;
@@ -60,7 +61,22 @@ public class CustomerRequestService {
         List<QuoteView> quotes = repository.findQuotes(requestId).stream()
             .map(quote -> toView(quote, request.status()))
             .toList();
-        return request.withQuotes(quotes);
+        AppointmentView appointment = repository.findAppointment(requestId)
+            .map(times -> toAppointmentView(times, request.status()))
+            .orElse(null);
+        return request.withQuotes(quotes).withAppointment(appointment);
+    }
+
+    /** US11: the request status tells whether the slot is only proposed, confirmed, or the job is done. */
+    static AppointmentView toAppointmentView(CustomerRequestRepository.AppointmentTimes times,
+            ServiceRequestStatus status) {
+        String label = switch (status) {
+            case SCHEDULED -> "Rendez-vous confirmé";
+            case COMPLETED -> "Travail terminé";
+            default -> "Créneau proposé : en attente de votre réponse";
+        };
+        boolean canRespond = status == ServiceRequestStatus.QUOTE_ACCEPTED;
+        return new AppointmentView(times.start(), times.end(), label, canRespond);
     }
 
     /**

@@ -113,6 +113,21 @@ public class CustomerRequestRepository {
             .list();
     }
 
+    /** Start and end of the appointment of the request (US11), if one was proposed. */
+    public record AppointmentTimes(Instant start, Instant end) {
+    }
+
+    public Optional<AppointmentTimes> findAppointment(UUID requestId) {
+        return jdbc.sql("""
+                SELECT scheduled_start, scheduled_end FROM appointments
+                WHERE service_request_id = :requestId
+                """)
+            .param("requestId", requestId)
+            .query((rs, rowNum) -> new AppointmentTimes(instant(rs, "scheduled_start"),
+                    instant(rs, "scheduled_end")))
+            .optional();
+    }
+
     /** Verrouille la demande du client jusqu'à la fin de la transaction et renvoie son statut. */
     public Optional<ServiceRequestStatus> lockRequest(UUID customerId, UUID requestId) {
         return jdbc.sql("""
@@ -187,7 +202,7 @@ public class CustomerRequestRepository {
                 rs.getObject("preferred_date", LocalDate.class), rs.getObject("preferred_time", LocalTime.class),
                 rs.getString("governorate_name"), rs.getString("address_line"), rs.getString("address_note"), status,
                 status.getLabel(), rs.getObject("professional_id", UUID.class), rs.getString("display_name"),
-                instant(rs, "created_at"), instant(rs, "updated_at"), List.of());
+                instant(rs, "created_at"), instant(rs, "updated_at"), List.of(), null);
     }
 
     private static Instant instant(ResultSet rs, String column) throws SQLException {

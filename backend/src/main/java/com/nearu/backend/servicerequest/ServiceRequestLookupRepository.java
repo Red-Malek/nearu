@@ -2,6 +2,7 @@ package com.nearu.backend.servicerequest;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
@@ -98,13 +99,19 @@ public class ServiceRequestLookupRepository {
                        CASE WHEN c.slug = 'autre' THEN 'Autre : ' || r.category_other ELSE c.name END AS service_name,
                        r.timing, r.urgency, r.preferred_date, r.preferred_time,
                        g.name AS governorate_name, r.address_line, r.address_note, r.lat, r.lng,
-                       r.status, r.created_at
+                       r.status, r.created_at,
+                       a.scheduled_start, a.scheduled_end, aq.proposed_start AS quote_start,
+                       EXISTS (SELECT 1 FROM status_history h
+                               WHERE h.entity_type = 'APPOINTMENT' AND h.entity_id = r.id
+                                 AND h.to_status = 'DECLINED') AS appointment_declined
                 FROM service_requests r
                 JOIN users cu ON cu.id = r.customer_id
                 JOIN service_categories c ON c.id = r.category_id
                 JOIN governorates g ON g.id = r.governorate_id
+                LEFT JOIN appointments a ON a.service_request_id = r.id
+                LEFT JOIN quotes aq ON aq.request_id = r.id AND aq.status = 'ACCEPTED'
                WHERE r.professional_id = :professionalId
-  AND r.status IN ('SUBMITTED', 'QUOTED')
+  AND r.status IN ('SUBMITTED', 'QUOTED', 'QUOTE_ACCEPTED', 'SCHEDULED', 'COMPLETED')
                 ORDER BY r.created_at DESC
                 """)
             .param("professionalId", professionalId)
@@ -121,6 +128,14 @@ public class ServiceRequestLookupRepository {
                 rs.getObject("preferred_date", LocalDate.class), rs.getObject("preferred_time", LocalTime.class),
                 rs.getString("governorate_name"), rs.getString("address_line"), rs.getString("address_note"),
                 rs.getObject("lat", Double.class), rs.getObject("lng", Double.class), status, status.getLabel(),
-                rs.getTimestamp("created_at").toInstant());
+                rs.getTimestamp("created_at").toInstant(), instant(rs, "scheduled_start"),
+                instant(rs, "scheduled_end"), instant(rs, "quote_start"),
+                rs.getBoolean("appointment_declined") && rs.getTimestamp("scheduled_start") == null,
+                status == ServiceRequestStatus.QUOTE_ACCEPTED, status == ServiceRequestStatus.SCHEDULED);
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        java.sql.Timestamp value = rs.getTimestamp(column);
+        return value == null ? null : value.toInstant();
     }
 }
