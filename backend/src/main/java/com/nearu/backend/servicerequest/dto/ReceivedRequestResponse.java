@@ -41,5 +41,8 @@ public record ReceivedRequestResponse(
         /** The provider can propose (or change) a slot: quote accepted, appointment not confirmed yet. */
         boolean canProposeAppointment,
         /** US12: the appointment is confirmed, the provider can mark the job done. */
-        boolean canComplete) {
+        boolean canComplete,
+        /** US13: review left by the customer on the completed job, null if none. */
+        Integer reviewRating,
+        String reviewComment) {
 }

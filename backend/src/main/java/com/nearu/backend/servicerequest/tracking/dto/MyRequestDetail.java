@@ -30,17 +30,29 @@ public record MyRequestDetail(
         Instant updatedAt,
         List<QuoteView> quotes,
         /** Proposed or confirmed appointment (US11), or null. */
-        AppointmentView appointment) {
+        AppointmentView appointment,
+        /** Review left by the customer (US13), or null. */
+        ReviewView review,
+        /** US13: the job is done and no review was left yet. */
+        boolean canReview) {
 
     public MyRequestDetail withQuotes(List<QuoteView> newQuotes) {
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, List.copyOf(newQuotes), appointment);
+                professionalName, createdAt, updatedAt, List.copyOf(newQuotes), appointment, review, canReview);
     }
 
     public MyRequestDetail withAppointment(AppointmentView newAppointment) {
         return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
                 preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
-                professionalName, createdAt, updatedAt, quotes, newAppointment);
+                professionalName, createdAt, updatedAt, quotes, newAppointment, review, canReview);
+    }
+
+    /** US13: a review can be left only on a completed request that has none yet. */
+    public MyRequestDetail withReview(ReviewView newReview) {
+        boolean reviewable = status == ServiceRequestStatus.COMPLETED && newReview == null;
+        return new MyRequestDetail(id, title, description, serviceName, timing, timingLabel, preferredDate,
+                preferredTime, governorateName, addressLine, addressNote, status, statusLabel, professionalId,
+                professionalName, createdAt, updatedAt, quotes, appointment, newReview, reviewable);
     }
 }
