@@ -1,0 +1,18 @@
+.head { margin-bottom: 24px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+.tabs button { min-height: 40px; padding: 0 18px; border: 1.5px solid var(--line); border-radius: 999px; background: #fff; color: var(--navy); font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
+.tabs button.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.add { display: grid; gap: 8px; margin-bottom: 16px; }
+.add label { font-weight: 800; font-size: 14px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input { flex: 1; min-width: 200px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--line); border-radius: 12px; font: inherit; color: var(--navy); }
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.line, .review { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding: 14px 18px; }
+.grow { flex: 1; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.review .grow { display: block; }
+.actions { display: flex; align-items: center; gap: 8px; }
+.off { background: #fafbfd; }
+.meta { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
+.meta strong { color: var(--navy); }
+.comment { margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

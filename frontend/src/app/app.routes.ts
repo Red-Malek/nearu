@@ -112,6 +112,14 @@ export const routes: Routes = [
       import('./features/spaces/space.page').then((m) => m.SpacePage),
   },
 
+  // US17 : administration (catégories, modération des avis)
+  {
+    path: 'admin',
+    title: 'Administration · NearU',
+    canActivate: [roleGuard('ADMIN')],
+    loadComponent: () => import('./features/admin/admin.page').then((m) => m.AdminPage),
+  },
+
   // Espace personnel utilisateur
   {
     path: 'account',

@@ -80,6 +80,8 @@ public class SecurityConfig {
                 // US02 : paramètres du commerce du prestataire connecté
                 .requestMatchers("/api/professional/**").hasRole("PROFESSIONAL")
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                // US17 : catégories et modération des avis, administrateur uniquement
+                .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

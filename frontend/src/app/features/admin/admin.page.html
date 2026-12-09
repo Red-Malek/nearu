@@ -1,0 +1,82 @@
+<div class="wrap">
+  <header class="head">
+    <p class="eyebrow">Administration</p>
+    <h1>Gérer la plateforme</h1>
+    <p class="lead">Catégories de services proposées aux clients et modération des avis.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'categories'"
+            [class.on]="tab() === 'categories'" (click)="tab.set('categories')">
+      Catégories ({{ categories().length }})
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="tab() === 'reviews'"
+            [class.on]="tab() === 'reviews'" (click)="tab.set('reviews')">
+      Avis ({{ reviews().length }})
+    </button>
+  </div>
+
+  @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+  @if (info()) { <p class="alert ok" role="status">{{ info() }}</p> }
+
+  @if (tab() === 'categories') {
+    <form class="card add" (ngSubmit)="addCategory()">
+      <label for="new-cat">Nouvelle catégorie</label>
+      <div class="row">
+        <input id="new-cat" name="newName" [(ngModel)]="newName" maxlength="60" placeholder="Ex. : Carrelage" required />
+        <button class="btn orange" type="submit" [disabled]="busy() || newName.trim().length < 2">Ajouter</button>
+      </div>
+    </form>
+
+    <ul class="list">
+      @for (c of categories(); track c.id) {
+        <li class="card line" [class.off]="!c.active">
+          @if (editingId() === c.id) {
+            <form class="row grow" (ngSubmit)="saveRename(c)">
+              <label class="sr-only" [for]="'rename-' + c.id">Nouveau nom</label>
+              <input [id]="'rename-' + c.id" name="editName" [(ngModel)]="editName" maxlength="60" required />
+              <button class="btn" type="submit" [disabled]="busy()">Enregistrer</button>
+              <button class="btn ghost" type="button" (click)="editingId.set(null)">Annuler</button>
+            </form>
+          } @else {
+            <div class="grow">
+              <strong>{{ c.name }}</strong>
+              <span class="pill" [class.ok]="c.active" [class.neutral]="!c.active">
+                {{ c.active ? 'Visible' : 'Masquée' }}
+              </span>
+            </div>
+            <div class="actions">
+              <button class="btn ghost" type="button" (click)="startRename(c)" [disabled]="busy()">Renommer</button>
+              <button class="btn ghost" type="button" (click)="toggleCategory(c)" [disabled]="busy()">
+                {{ c.active ? 'Masquer' : 'Réafficher' }}
+              </button>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    @if (reviews().length === 0) {
+      <div class="card"><p class="muted">Aucun avis pour le moment.</p></div>
+    } @else {
+      <ul class="list">
+        @for (r of reviews(); track r.id) {
+          <li class="card review" [class.off]="r.hidden">
+            <div class="grow">
+              <p class="meta">
+                <strong>{{ stars(r.rating) }}</strong> · {{ r.professionalName }} · par {{ r.author }} · le {{ day(r.createdAt) }}
+              </p>
+              <p class="comment">« {{ r.comment }} »</p>
+            </div>
+            <div class="actions">
+              <span class="pill" [class.ok]="!r.hidden" [class.ko]="r.hidden">{{ r.statusLabel }}</span>
+              <button class="btn ghost" type="button" (click)="toggleReview(r)" [disabled]="busy()">
+                {{ r.hidden ? 'Réafficher' : 'Masquer' }}
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  }
+</div>
