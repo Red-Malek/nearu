@@ -14,7 +14,7 @@ export interface CurrentUser {
 export const ROLE_HOME: Record<UserRole, string> = {
   CUSTOMER: '/',
   PROFESSIONAL: '/mon-commerce/parametres',
-  ADMIN: '/',
+  ADMIN: '/admin',
 };
 
 /** Longueur minimale du mot de passe (maquette « Créer un compte » : « Au moins 8 caractères »). */
