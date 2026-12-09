@@ -80,6 +80,8 @@ public class SecurityConfig {
                 // US02 : paramètres du commerce du prestataire connecté
                 .requestMatchers("/api/professional/**").hasRole("PROFESSIONAL")
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                // US19 : messagerie entre le client et le prestataire d'une demande
+                .requestMatchers("/api/conversations", "/api/conversations/**").hasAnyRole("CUSTOMER", "PROFESSIONAL")
                 // US20 : photo de profil (publique en lecture, modifiable par son propriétaire)
                 .requestMatchers(HttpMethod.GET, "/api/files/*").permitAll()
                 .requestMatchers("/api/me/photo").hasAnyRole("CUSTOMER", "PROFESSIONAL", "ADMIN")

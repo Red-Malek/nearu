@@ -1,6 +1,6 @@
 
 import { Routes } from '@angular/router';
-import { guestGuard, guestOrRoleGuard, roleGuard } from './core/auth/auth.guards';
+import { guestGuard, guestOrRoleGuard, roleGuard, rolesGuard } from './core/auth/auth.guards';
 
 /** data.fullscreen : page affichée sans la barre de navigation ni le pied de page. */
 export const routes: Routes = [
@@ -110,6 +110,20 @@ export const routes: Routes = [
     canActivate: [roleGuard('PROFESSIONAL')],
     loadComponent: () =>
       import('./features/spaces/space.page').then((m) => m.SpacePage),
+  },
+
+  // US19 : messagerie entre le client et le prestataire d'une demande
+  {
+    path: 'messages',
+    title: 'Mes messages · NearU',
+    canActivate: [rolesGuard('CUSTOMER', 'PROFESSIONAL')],
+    loadComponent: () => import('./features/messages/messages.page').then((m) => m.MessagesPage),
+  },
+  {
+    path: 'messages/:id',
+    title: 'Conversation · NearU',
+    canActivate: [rolesGuard('CUSTOMER', 'PROFESSIONAL')],
+    loadComponent: () => import('./features/messages/conversation.page').then((m) => m.ConversationPage),
   },
 
   // Espace personnel utilisateur

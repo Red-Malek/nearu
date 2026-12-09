@@ -1,0 +1,40 @@
+<div class="wrap">
+  <header class="head">
+    <p class="eyebrow">Messagerie</p>
+    <h1>Mes messages</h1>
+    <p class="lead">Une conversation par demande, uniquement entre le client et le prestataire concernés.</p>
+  </header>
+
+  @switch (state()) {
+    @case ('loading') { <p class="muted">Chargement…</p> }
+    @case ('error') { <p class="alert" role="alert">{{ error() }}</p> }
+    @case ('ready') {
+      @if (conversations().length === 0) {
+        <div class="card empty">
+          <h2>Aucune conversation pour l’instant</h2>
+          <p class="muted">Ouvrez une demande puis cliquez sur « Écrire un message » pour démarrer l’échange.</p>
+        </div>
+      } @else {
+        <ul class="list">
+          @for (c of conversations(); track c.requestId) {
+            <li>
+              <a class="card item" [routerLink]="['/messages', c.requestId]" [class.unread]="c.unread > 0">
+                <div class="item-main">
+                  <h2>{{ c.otherName }}</h2>
+                  <p class="muted">Demande : {{ c.title }}</p>
+                  @if (c.lastMessage) { <p class="last">{{ c.lastMessage }}</p> }
+                </div>
+                <div class="item-side">
+                  @if (c.unread > 0) {
+                    <span class="pill action">{{ c.unread }} non lu{{ c.unread > 1 ? 's' : '' }}</span>
+                  }
+                  @if (c.lastMessageAt) { <span class="muted when">le {{ day(c.lastMessageAt) }}</span> }
+                </div>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</div>

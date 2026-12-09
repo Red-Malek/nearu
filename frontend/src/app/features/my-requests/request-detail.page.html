@@ -15,6 +15,7 @@
           <p class="eyebrow">{{ r.serviceName }}</p>
           <h1>{{ r.title }}</h1>
           <span class="pill" [class]="'pill ' + tone(r.status)">Statut : {{ r.statusLabel }}</span>
+          <a class="btn ghost msg" [routerLink]="['/messages', r.id]">Écrire un message à {{ r.professionalName }}</a>
         </header>
 
         <!-- US15 : annulation -->

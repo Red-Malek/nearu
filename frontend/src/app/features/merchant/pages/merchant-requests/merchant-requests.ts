@@ -2,6 +2,7 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import {
   ServiceRequestService,
   ReceivedRequest,
@@ -11,7 +12,7 @@ import { toApiError } from '../../../../core/api-error';
 
 @Component({
   selector: 'app-merchant-requests',
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './merchant-requests.html',
   styleUrl: './merchant-requests.css',
 })
