@@ -193,3 +193,8 @@ h2 {
 .review-meta { color: #647795; font-size: 0.9rem; }
 
 .review-comment { margin: 0; white-space: pre-line; }
+
+/* US20 : photo de profil du prestataire */
+.avatar.photo {
+  object-fit: cover;
+}

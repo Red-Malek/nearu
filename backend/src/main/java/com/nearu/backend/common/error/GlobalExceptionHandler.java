@@ -14,6 +14,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -42,6 +43,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadable(HttpMessageNotReadableException ex) {
         return build(HttpStatus.BAD_REQUEST, "Le contenu de la requête est invalide.", Map.of());
+    }
+
+    /** US20 : fichier envoyé plus gros que la limite de Spring (5 Mo). */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleTooBig(MaxUploadSizeExceededException ex) {
+        return build(HttpStatus.BAD_REQUEST, "La photo ne doit pas dépasser 2 Mo.", Map.of());
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)

@@ -1,4 +1,5 @@
 import { Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ProfilePhotoComponent } from '../../shared/profile-photo/profile-photo.component';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
@@ -20,7 +21,7 @@ interface Day { name: string; short: string; on: boolean; from: string; to: stri
  */
 @Component({
   selector: 'app-settings-page',
-  imports: [FormsModule],
+  imports: [FormsModule, ProfilePhotoComponent],
   templateUrl: './settings.page.html',
   styleUrls: ['./settings.page.scss', './settings.page.part2.scss'],
 })

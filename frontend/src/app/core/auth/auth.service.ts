@@ -206,6 +206,14 @@ export class AuthService {
    * Renvoie null si personne n'est connecté ou si le profil est inaccessible ; dans ce
    * dernier cas la session est fermée et la raison est exposée par `sessionProblem`.
    */
+  /** US20 : met à jour la photo affichée partout (menu du profil…) après un envoi ou un retrait. */
+  setPhotoUrl(photoUrl: string | null): void {
+    const user = this.currentUserState();
+    if (user) {
+      this.currentUserState.set({ ...user, photoUrl });
+    }
+  }
+
   ensureCurrentUser(): Promise<CurrentUser | null> {
     const cached = this.currentUserState();
     if (cached) {

@@ -29,6 +29,8 @@
         @case ('profil') {
           <h2>Profil du commerce</h2>
           <p class="sub">Les informations de base que les clients voient en premier.</p>
+          <!-- US20 : photo affichée sur la fiche publique -->
+          <app-profile-photo [initials]="(nom() || 'NU').slice(0, 2).toUpperCase()" />
           <label>Nom du commerce</label>
           <input [ngModel]="nom()" (ngModelChange)="nom.set($event)">
           <label>Activité principale</label>

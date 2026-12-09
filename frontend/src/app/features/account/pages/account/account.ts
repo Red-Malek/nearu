@@ -1,11 +1,12 @@
 import { ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ProfilePhotoComponent } from '../../../../shared/profile-photo/profile-photo.component';
 import { Profile } from '../../../../core/services/profile';
 import { CustomerSettingsService } from '../../../../core/customer-settings.service';
 import { toApiError } from '../../../../core/api-error';
 
 @Component({
-  imports: [FormsModule],
+  imports: [FormsModule, ProfilePhotoComponent],
   selector: 'app-account',
   styleUrl: './account.css',
   templateUrl: './account.html',
@@ -47,15 +48,6 @@ export class Account implements OnInit {
   }
 
   // La photo n'est pas encore enregistrée côté serveur : elle reste locale à la page.
-  onImageSelected(event: Event) {
-    const file = (event.target as HTMLInputElement).files?.[0];
-
-    if (file) {
-      const imageUrl = URL.createObjectURL(file);
-      this.profile.setProfileImage(imageUrl);
-    }
-  }
-
   saveProfile() {
     this.successMessage = '';
     this.errorMessage = '';
