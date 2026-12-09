@@ -22,6 +22,8 @@ export interface ProviderProfile {
   reviewCount: number;
   /** Avis publiés, du plus récent au plus ancien. */
   reviews: PublicReview[];
+  /** US20 : photo de profil, ou null. */
+  photoUrl: string | null;
 }
 
 @Injectable({ providedIn: 'root' })

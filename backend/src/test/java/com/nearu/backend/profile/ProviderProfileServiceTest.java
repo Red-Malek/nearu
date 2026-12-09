@@ -23,7 +23,7 @@ class ProviderProfileServiceTest {
     void returnsTheProfileOfAnActiveProviderWithItsRatingAndReviews() {
         var id = UUID.randomUUID();
         var ahmed = new ProviderProfile(id, "Ahmed Trabelsi", "Installation électrique.", "Ariana", 15,
-                List.of("Électricité"), 4.5, 2, List.of());
+                List.of("Électricité"), 4.5, 2, List.of(), null);
         var review = new PublicReview(5, "Travail propre.", "Yasmine M.", Instant.parse("2026-12-05T10:00:00Z"));
         when(repository.findActiveById(id)).thenReturn(Optional.of(ahmed));
         when(repository.findPublishedReviews(id)).thenReturn(List.of(review));
@@ -39,7 +39,7 @@ class ProviderProfileServiceTest {
     void profileWithoutReviewHasAnEmptyListAndZeroCount() {
         var id = UUID.randomUUID();
         when(repository.findActiveById(id)).thenReturn(Optional.of(new ProviderProfile(id, "Ahmed Trabelsi", null,
-                "Ariana", 15, List.of("Électricité"), 0, 0, List.of())));
+                "Ariana", 15, List.of("Électricité"), 0, 0, List.of(), null)));
         when(repository.findPublishedReviews(id)).thenReturn(List.of());
 
         ProviderProfile profile = service.getProfile(id.toString());

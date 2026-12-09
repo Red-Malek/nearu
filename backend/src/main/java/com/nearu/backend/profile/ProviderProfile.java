@@ -10,6 +10,7 @@ import java.util.UUID;
  * @param avgRating   average of the published reviews, one decimal (0 when there is no review)
  * @param reviewCount number of published reviews
  * @param reviews     published reviews, newest first
+ * @param photoUrl    profile photo (US20), or null
  */
 public record ProviderProfile(
         UUID id,
@@ -20,10 +21,11 @@ public record ProviderProfile(
         List<String> services,
         double avgRating,
         int reviewCount,
-        List<PublicReview> reviews) {
+        List<PublicReview> reviews,
+        String photoUrl) {
 
     public ProviderProfile withReviews(List<PublicReview> newReviews) {
         return new ProviderProfile(id, name, bio, city, serviceRadiusKm, services, avgRating, reviewCount,
-                List.copyOf(newReviews));
+                List.copyOf(newReviews), photoUrl);
     }
 }

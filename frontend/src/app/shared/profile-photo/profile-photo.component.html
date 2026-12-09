@@ -1,0 +1,25 @@
+<div class="photo">
+  <div class="avatar">
+    @if (auth.currentUser()?.photoUrl; as url) {
+      <img [src]="url" alt="Votre photo de profil" />
+    } @else {
+      <span aria-hidden="true">{{ initials() }}</span>
+    }
+  </div>
+
+  <div class="side">
+    <div class="buttons">
+      <input type="file" id="profile-photo-input" accept="image/jpeg,image/png,image/webp"
+             [disabled]="busy()" (change)="onFile($event)" />
+      <label for="profile-photo-input" class="pick" [class.disabled]="busy()">
+        {{ busy() ? 'Envoi…' : (auth.currentUser()?.photoUrl ? 'Changer la photo' : 'Ajouter une photo') }}
+      </label>
+      @if (auth.currentUser()?.photoUrl) {
+        <button type="button" class="remove" (click)="remove()" [disabled]="busy()">Retirer</button>
+      }
+    </div>
+    <p class="hint">JPEG, PNG ou WebP, 2 Mo maximum.</p>
+    @if (error()) { <p class="msg ko" role="alert">{{ error() }}</p> }
+    @if (info()) { <p class="msg ok" role="status">{{ info() }}</p> }
+  </div>
+</div>

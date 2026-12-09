@@ -80,6 +80,9 @@ public class SecurityConfig {
                 // US02 : paramètres du commerce du prestataire connecté
                 .requestMatchers("/api/professional/**").hasRole("PROFESSIONAL")
                 .requestMatchers("/api/customer/**").hasRole("CUSTOMER")
+                // US20 : photo de profil (publique en lecture, modifiable par son propriétaire)
+                .requestMatchers(HttpMethod.GET, "/api/files/*").permitAll()
+                .requestMatchers("/api/me/photo").hasAnyRole("CUSTOMER", "PROFESSIONAL", "ADMIN")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2
                 .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtConverter))

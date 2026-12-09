@@ -5,6 +5,8 @@ export interface CurrentUser {
   id: string;
   fullName: string;
   role: UserRole;
+  /** US20 : URL de la photo de profil, ou null. */
+  photoUrl?: string | null;
 }
 
 /**

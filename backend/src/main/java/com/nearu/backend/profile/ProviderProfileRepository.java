@@ -1,5 +1,6 @@
 package com.nearu.backend.profile;
 
+import com.nearu.backend.photo.PhotoService;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.Optional;
@@ -25,7 +26,10 @@ public class ProviderProfileRepository {
                        JOIN service_categories c ON c.id = ps.category_id
                        WHERE ps.professional_id = p.user_id AND c.active
                        ORDER BY c.sort_order
-                   ) AS services
+                   ) AS services,
+                   (SELECT f.id FROM stored_files f
+                    WHERE f.owner_id = p.user_id AND f.purpose = 'PROFILE_PHOTO' AND f.deleted_at IS NULL
+                    ORDER BY f.created_at DESC LIMIT 1) AS photo_id
             FROM professional_profiles p
             JOIN users u ON u.id = p.user_id AND u.status = 'ACTIVE'
             LEFT JOIN governorates g ON g.id = p.governorate_id
@@ -50,7 +54,9 @@ public class ProviderProfileRepository {
                         toList(rs.getArray("services")),
                         rs.getDouble("avg_rating"),
                         rs.getInt("review_count"),
-                        List.of()))
+                        List.of(),
+                        rs.getObject("photo_id", UUID.class) == null ? null
+                                : PhotoService.urlOf(rs.getObject("photo_id", UUID.class))))
                 .optional();
     }
 

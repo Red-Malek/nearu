@@ -20,7 +20,11 @@
     @default {
       @if (profile(); as p) {
         <header class="hero">
-          <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+          @if (p.photoUrl) {
+            <img class="avatar photo" [src]="p.photoUrl" [alt]="'Photo de ' + p.name" />
+          } @else {
+            <span class="avatar" aria-hidden="true">{{ initials(p.name) }}</span>
+          }
           <div>
             <h1>{{ p.name }}</h1>
             <p class="trades">{{ p.services.join(' · ') }}</p>

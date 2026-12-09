@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.nearu.backend.common.error.ApiException;
+import com.nearu.backend.photo.PhotoService;
 import com.nearu.backend.user.User;
 import com.nearu.backend.user.UserRepository;
 
@@ -26,9 +27,13 @@ public class AuthController {
 
     private final ProfileRegistrationService profileRegistrationService;
 
-    public AuthController(UserRepository userRepository, ProfileRegistrationService profileRegistrationService) {
+    private final PhotoService photoService;
+
+    public AuthController(UserRepository userRepository, ProfileRegistrationService profileRegistrationService,
+            PhotoService photoService) {
         this.userRepository = userRepository;
         this.profileRegistrationService = profileRegistrationService;
+        this.photoService = photoService;
     }
 
     @GetMapping("/me")
@@ -41,7 +46,7 @@ public class AuthController {
         if (!user.isActive()) {
             throw ApiException.forbidden("Votre compte est suspendu ou désactivé. Contactez le support.");
         }
-        return CurrentUserResponse.from(user);
+        return CurrentUserResponse.from(user, photoService.photoUrl(user.getId()).orElse(null));
     }
 
     /**
@@ -54,6 +59,6 @@ public class AuthController {
         if (!user.isActive()) {
             throw ApiException.forbidden("Votre compte est suspendu ou désactivé. Contactez le support.");
         }
-        return CurrentUserResponse.from(user);
+        return CurrentUserResponse.from(user, photoService.photoUrl(user.getId()).orElse(null));
     }
 }

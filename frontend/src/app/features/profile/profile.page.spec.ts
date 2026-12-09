@@ -37,6 +37,7 @@ describe('ProfilePage', () => {
       services: ['Électricité', 'Plomberie'],
       avgRating: 4.5,
       reviewCount: 2,
+      photoUrl: null,
       reviews: [
         { rating: 5, comment: 'Travail propre et rapide.', author: 'Yasmine M.', createdAt: '2026-12-05T10:00:00Z' },
         { rating: 4, comment: 'Ponctuel.', author: 'Ali S.', createdAt: '2026-12-04T10:00:00Z' },
@@ -68,6 +69,7 @@ describe('ProfilePage', () => {
       services: [],
       avgRating: 0,
       reviewCount: 0,
+      photoUrl: null,
       reviews: [],
     });
     await fixture.whenStable();

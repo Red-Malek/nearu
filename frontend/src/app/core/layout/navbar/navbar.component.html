@@ -13,7 +13,9 @@
     <div class="profile-menu">
       <button type="button" class="profile-btn" aria-haspopup="menu" [attr.aria-expanded]="open()"
               aria-label="Menu du profil" (click)="toggle($event)">
-        <span class="avatar">{{ initials() }}</span>
+        <span class="avatar">
+          @if (me.photoUrl) { <img [src]="me.photoUrl" alt="" /> } @else { {{ initials() }} }
+        </span>
         <span class="profile-name">{{ me.fullName }}</span>
         <span class="chevron" aria-hidden="true">▾</span>
       </button>

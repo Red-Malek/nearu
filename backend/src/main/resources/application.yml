@@ -17,6 +17,11 @@ spring:
     open-in-view: false
   flyway:
     enabled: true
+  servlet:
+    multipart:
+      # US20 : la règle métier est 2 Mo (PhotoService) ; au-delà de 5 Mo, Spring refuse avant
+      max-file-size: 5MB
+      max-request-size: 5MB
 
 server:
   error:
@@ -32,6 +37,9 @@ nearu:
     jwks-url: ${SUPABASE_JWKS_URL:}
     # Uniquement pour les projets encore en « Legacy JWT secret » (HS256)
     jwt-secret: ${SUPABASE_JWT_SECRET:}
+  # US20 : dossier des photos de profil (relatif au dossier backend, ignoré par Git)
+  uploads:
+    dir: ${NEARU_UPLOADS_DIR:uploads}
 
 management:
   endpoints:

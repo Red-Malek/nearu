@@ -1,6 +1,9 @@
 # Secrets
 .env
 
+# US20 : photos de profil envoyées en local
+backend/uploads/
+
 # Java / Maven / Gradle
 target/
 build/
