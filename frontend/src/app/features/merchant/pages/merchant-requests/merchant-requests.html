@@ -51,6 +51,7 @@
             <p>
               Client : {{ request.customerName }}
               · {{ request.serviceName }}
+              · <a class="msg-link" [routerLink]="['/messages', request.id]">Écrire un message</a>
             </p>
 
             <p>

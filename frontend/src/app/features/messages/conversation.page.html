@@ -1,0 +1,41 @@
+<div class="wrap">
+  <a class="back" routerLink="/messages">← Mes messages</a>
+
+  @if (thread(); as t) {
+    <header class="head">
+      <p class="eyebrow">Demande : {{ t.title }}</p>
+      <h1>{{ t.otherName }}</h1>
+    </header>
+
+    <section class="card chat" aria-label="Historique des messages" aria-live="polite">
+      @if (t.messages.length === 0) {
+        <p class="muted none">Aucun message pour l’instant. Écrivez le premier pour préciser votre besoin.</p>
+      } @else {
+        <ol class="messages">
+          @for (m of t.messages; track m.id) {
+            <li [class.mine]="m.mine">
+              <p class="who">{{ m.mine ? 'Vous' : m.senderName }} · {{ time(m.sentAt) }}</p>
+              <p class="bubble">{{ m.body }}</p>
+            </li>
+          }
+        </ol>
+      }
+    </section>
+
+    <form class="card compose" (ngSubmit)="send()">
+      <label for="draft">Votre message</label>
+      <textarea id="draft" name="draft" rows="3" maxlength="2000" [(ngModel)]="draft"
+                placeholder="Ex. : Pouvez-vous passer jeudi matin ?"></textarea>
+      <div class="compose-foot">
+        <span class="muted">{{ draft.length }}/2000</span>
+        <button class="btn orange" type="submit" [disabled]="sending() || !draft.trim()">
+          {{ sending() ? 'Envoi…' : 'Envoyer' }}
+        </button>
+      </div>
+    </form>
+  } @else if (!error()) {
+    <p class="muted">Chargement de la conversation…</p>
+  }
+
+  @if (error()) { <p class="alert" role="alert">{{ error() }}</p> }
+</div>

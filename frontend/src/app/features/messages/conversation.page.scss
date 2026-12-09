@@ -1,0 +1,15 @@
+.back { display: inline-block; margin-bottom: 18px; color: #1f4f9a; font-weight: 700; text-decoration: none; }
+.head { margin-bottom: 18px; }
+.chat { max-height: 52vh; overflow-y: auto; }
+.none { margin: 0; }
+.messages { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.messages li { max-width: 78%; justify-self: start; }
+.messages li.mine { justify-self: end; text-align: right; }
+.who { margin: 0 0 4px; color: var(--muted); font-size: 12px; font-weight: 700; }
+.bubble { margin: 0; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: #eaf0fb; color: var(--navy); text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine .bubble { border-radius: 16px 16px 4px 16px; background: var(--navy); color: #fff; }
+.compose { display: grid; gap: 8px; margin-top: 14px; }
+.compose label { font-weight: 800; font-size: 14px; }
+textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 14px; font: inherit; color: var(--navy); resize: vertical; }
+.compose-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.compose-foot .muted { font-size: 13px; }

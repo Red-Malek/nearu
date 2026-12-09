@@ -20,6 +20,19 @@ export function roleGuard(role: UserRole): CanActivateFn {
   };
 }
 
+/** Page commune à plusieurs rôles (US19 : messagerie du client et du prestataire). */
+export function rolesGuard(...roles: UserRole[]): CanActivateFn {
+  return async (_route, state) => {
+    const auth = inject(AuthService);
+    const router = inject(Router);
+    const user = await auth.ensureCurrentUser();
+    if (!user) {
+      return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+    }
+    return roles.includes(user.role) ? true : router.parseUrl(ROLE_HOME[user.role]);
+  };
+}
+
 /** Pages réservées aux visiteurs (connexion, mot de passe oublié). */
 export const guestGuard: CanActivateFn = async () => {
   const auth = inject(AuthService);
